@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Metas 2027">
+<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Metas 2027</title>
+<meta name="claude:search" content="Planejador de metas para 2027, em português. Cadastre metas por área (numéricas, hábitos, sim ou não, subtarefas), registre avanços e fotos e acompanhe o progresso do ano. Visual colorido, feito para celular.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: coluna única para celular, barra de abas embaixo, cartões na cor de cada área */
+:root{--bg:#f4f2ff;--card:#fff;--fg:#1c1640;--mut:#5c5780;--line:#ddd9f0;--prim:#3b22a8;--on:#fff;--sun:#ffc933;--bad:#b42335;--warn:#8a5200;--good:#0b7a52;
+--fd:'Bricolage Grotesque',system-ui,sans-serif;--fb:'DM Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#100d24;--card:#1c1838;--fg:#f1efff;--mut:#aca7cf;--line:#342f5c;--prim:#b3a3ff;--on:#160f3a;--bad:#ff8d99;--warn:#ffc267;--good:#5fd6a4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#100d24;--card:#1c1838;--fg:#f1efff;--mut:#aca7cf;--line:#342f5c;--prim:#b3a3ff;--on:#160f3a;--bad:#ff8d99;--warn:#ffc267;--good:#5fd6a4;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--fb)}
+h1,h2,h3{font-family:var(--fd);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:1.7rem}h2{font-size:1.2rem}h3{font-size:1rem}p{margin:0}
+.wrap{max-width:620px;margin:0 auto;padding-block:14px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:8px 14px;font-weight:700}
+button.p{background:var(--prim);border-color:var(--prim);color:var(--on)}
+button.d{color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select,textarea{width:100%;min-width:0;background:var(--card);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 10px;font-size:16px}
+input[type=color]{padding:3px}
+label{display:grid;gap:4px;font-weight:700;font-size:.9rem;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>label{flex:1 1 130px}
+.stack{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.card{background:var(--card);border-radius:18px;padding:16px;min-width:0}
+.mut{color:var(--mut);font-size:.9rem}
+.hero{background:#2b1a6b;color:#fff;display:flex;gap:16px;align-items:center}
+.hero svg{flex:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{border-radius:16px;padding:12px;text-align:left;border:0;display:block}
+.stat b{display:block;font:800 1.8rem var(--fd);font-variant-numeric:tabular-nums}
+.stat span{font-weight:500;font-size:.85rem}
+.stats>.s3:last-child{grid-column:1/-1}
+.s1{background:#c8313a;color:#fff}.s2{background:#0b7a52;color:#fff}.s3{background:var(--sun);color:#2a1d00}.s4{background:#08747f;color:#fff}
+.bar{height:10px;border-radius:9px;background:color-mix(in srgb,var(--c,var(--prim)) 20%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--prim))}
+.area-row{display:grid;gap:4px;border:0;padding:4px 0;background:none;text-align:left;width:100%}
+.area-row div:first-child{display:flex;justify-content:space-between;gap:8px}
+.meta{background:var(--c);color:var(--t);border:0;border-radius:18px;padding:14px 16px;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;overflow-wrap:anywhere}
+.meta .bar{background:color-mix(in srgb,var(--t) 28%,transparent);grid-column:1/-1}.meta .bar i{background:var(--t)}
+.meta small{font-weight:500;grid-column:1/-1}
+.meta img{width:56px;height:56px;object-fit:cover;border-radius:10px;grid-row:span 1}
+.pct{font:800 1.3rem var(--fd);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:3px}
+.tabs button{flex:none;border-color:var(--c,var(--line));border-radius:99px}
+.tabs button[aria-pressed=true]{background:var(--c,var(--prim));color:var(--t,var(--on));border-color:var(--c,var(--prim))}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+nav button{border:0;padding:4px;font-size:.85rem}
+nav button[aria-current=page]{background:var(--prim);color:var(--on)}
+.note{border-radius:14px;padding:12px 14px;background:var(--sun);color:#2a1d00;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.note button{background:#2a1d00;color:#fff;border:0;flex:none}
+.hab{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border-color:var(--c);border-width:2px}
+.hab i{flex:none;width:28px;height:28px;border-radius:8px;border:3px solid var(--c);font-style:normal}
+.hab[aria-pressed=true] i{background:var(--c);box-shadow:inset 0 0 0 4px var(--card)}
+.hab span{display:grid;min-width:0;overflow-wrap:anywhere}
+dialog{width:min(100%,620px);max-width:100%;max-height:92dvh;border:0;padding:0;background:var(--bg);color:var(--fg);border-radius:22px 22px 0 0;margin:auto auto 0;overflow:auto}
+dialog::backdrop{background:rgba(10,6,30,.6)}
+dialog .in{padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#ask{border-radius:22px;margin:auto;width:min(92%,420px)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal button{padding:0;min-height:40px;border-radius:10px;font-weight:500}
+.cal button[aria-pressed=true]{background:var(--c);color:var(--t);border-color:var(--c)}
+.cal button:disabled{opacity:.35;cursor:default}
+.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+figure{margin:0;display:grid;gap:4px;align-content:start;min-width:0;overflow-wrap:anywhere}
+figure img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.capa{width:100%;max-height:220px;object-fit:cover;border-radius:16px}
+.li{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;min-width:0;overflow-wrap:anywhere}
+.sw{width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--c);padding:0}
+.sw[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:2px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:12px;border-radius:12px;text-align:center;z-index:20}
+dialog #toast{position:sticky;bottom:8px;left:auto;right:auto;margin:0 16px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header><h1>Metas 2027</h1><button id="btTema" data-act="tema">Tema</button></header>
+  <main id="tela" class="stack"></main>
+</div>
+<nav aria-label="Principal"></nav>
+<dialog id="sheet" aria-label="Detalhes"><div class="in" id="sheetIn"></div></dialog>
+<dialog id="ask" aria-label="Confirmação"><div class="in" id="askIn"></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+'use strict';
+const KEY = 'metas2027', BAD = 'metas2027-corrompido', ANO = 2027;
+const INI = '2027-01-01', FIM = '2027-12-31';
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const CORES = ['#1d63d8','#7b3fd1','#0b7a52','#c4500a','#c92a6a','#08747f','#c8313a','#4146c4'];
+const TIPOS = {simnao:'Sim ou não', num:'Numérica ou em R$', habito:'Hábito', sub:'Com subtarefas'};
+const ST = {concluida:'Concluída', atrasada:'Atrasada', futura:'Ainda não começou', andamento:'Em andamento', adiantado:'Adiantado', ritmo:'No ritmo', atras:'Atrás do ritmo', encerrada:'Não cumprida'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const hoje = () => iso(new Date());
+const dia = s => Math.round(Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)) / 864e5);
+const br = s => s.slice(8,10) + '/' + s.slice(5,7) + '/' + s.slice(0,4);
+const num = n => n.toLocaleString('pt-BR', {maximumFractionDigits:2});
+const fmt = (n, u) => u === 'R$' ? n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : num(n) + (u ? ' ' + u : '');
+const lerNum = v => { let s = String(v).trim().replace(/[R$\s]/g,''); if (s.includes(',')) s = s.replace(/\./g,'').replace(',','.'); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,''); return s === '' ? NaN : Number(s); };
+const texto = c => { const n = parseInt(c.slice(1),16); return (0.299*(n>>16) + 0.587*((n>>8)&255) + 0.114*(n&255)) > 150 ? '#1c1640' : '#ffffff'; };
+const estilo = c => `--c:${c};--t:${texto(c)}`;
+const fimMes = m => iso(new Date(ANO, m, 0));
+function limites(per, i) {
+  if (per === 'mes') return [`${ANO}-${String(i).padStart(2,'0')}-01`, fimMes(i)];
+  if (per === 'tri') return [`${ANO}-${String(i*3-2).padStart(2,'0')}-01`, fimMes(i*3)];
+  return [INI, FIM];
+}
+const nomePer = (per, i) => per === 'mes' ? MESES[i-1] : per === 'tri' ? i + 'º trimestre' : 'ano de 2027';
+
+/* ---------- dados ---------- */
+const padrao = () => ({ v:1,
+  areas: ['Saúde','Estudo','Financeiro','Hobbies','Relacionamentos'].map((nome,i) => ({id:'a'+(i+1), nome, cor:CORES[i]})),
+  metas:[], lanc:[], revisoes:[], config:{tema:'auto', ultimoBackup:null, criadoEm:hoje()} });
+const okId = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v);
+const okData = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const obj = v => v && typeof v === 'object';
+function sanear(d) {
+  if (!obj(d) || !Array.isArray(d.areas) || !Array.isArray(d.metas) || !Array.isArray(d.lanc)) throw new Error('formato');
+  const areas = d.areas.filter(a => obj(a) && okId(a.id)).map(a => ({id:a.id, nome:String(a.nome||'Área').slice(0,40), cor:/^#[0-9a-f]{6}$/i.test(a.cor) ? a.cor : CORES[0]}));
+  if (!areas.length) areas.push(...padrao().areas);
+  const metas = d.metas.filter(m => obj(m) && okId(m.id) && TIPOS[m.tipo] && ['ano','tri','mes'].includes(m.periodo)).map(m => {
+    const max = m.periodo === 'mes' ? 12 : m.periodo === 'tri' ? 4 : 0;
+    const idx = max ? Math.min(max, Math.max(1, Math.trunc(+m.idx) || 1)) : 0;
+    return { id:m.id, areaId: areas.some(a => a.id === m.areaId) ? m.areaId : areas[0].id, paiId: okId(m.paiId) ? m.paiId : null,
+      titulo:String(m.titulo||'Meta').slice(0,120), tipo:m.tipo, periodo:m.periodo, idx,
+      prazo: okData(m.prazo) && m.prazo >= limites(m.periodo,idx)[0] && m.prazo <= FIM ? m.prazo : limites(m.periodo,idx)[1],
+      alvo: +m.alvo > 0 ? +m.alvo : 1, unidade:String(m.unidade||'').slice(0,20), vezes: Math.min(7, Math.max(1, Math.trunc(+m.vezes) || 1)),
+      subs: Array.isArray(m.subs) ? m.subs.filter(obj).map(s => ({id:okId(s.id)?s.id:uid(), t:String(s.t||'').slice(0,160), ok:!!s.ok})) : [],
+      notas:String(m.notas||''), feito:!!m.feito, encerrada:!!m.encerrada };
+  });
+  const ids = new Set(metas.map(m => m.id));
+  metas.forEach(m => { if (m.paiId && (!ids.has(m.paiId) || m.paiId === m.id || m.periodo === 'ano')) m.paiId = null; });
+  const c = obj(d.config) ? d.config : {};
+  return { v:1, areas, metas,
+    lanc: d.lanc.filter(l => obj(l) && okId(l.id) && ids.has(l.metaId) && okData(l.data) && Number.isFinite(+l.valor)).map(l => ({id:l.id, metaId:l.metaId, data:l.data, valor:+l.valor})),
+    revisoes: (Array.isArray(d.revisoes) ? d.revisoes : []).filter(r => obj(r) && /^[mt]-\d{1,2}$/.test(r.id)).map(r => ({id:r.id, reflexao:String(r.reflexao||''), data:okData(r.data)?r.data:hoje()})),
+    config:{ tema:['auto','claro','escuro'].includes(c.tema)?c.tema:'auto', ultimoBackup:okData(c.ultimoBackup)?c.ultimoBackup:null, criadoEm:okData(c.criadoEm)?c.criadoEm:hoje() } };
+}
+let S, problema = '';
+function carregar() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); }
+  catch (e) { problema = 'Este navegador bloqueou o armazenamento. O que você digitar será perdido ao fechar a página.'; }
+  if (raw === null) return padrao();
+  try { return sanear(JSON.parse(raw)); }
+  catch (e) {
+    try { localStorage.setItem(BAD, raw); } catch (_) {}
+    problema = 'Os dados salvos estavam corrompidos. Guardei uma cópia do original em Ajustes. Se você tem um backup, importe-o.';
+    return padrao();
+  }
+}
+function salvar() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch (e) { aviso('Não consegui salvar. Exporte um backup agora, em Ajustes.'); return false; }
+}
+
+/* ---------- fotos (IndexedDB) ---------- */
+let fotos = [], idb = null;
+const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function abrirFotos() {
+  try {
+    const r = indexedDB.open('metas2027-fotos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fotos', {keyPath:'id'});
+    idb = await req(r);
+    fotos = (await req(idb.transaction('fotos').objectStore('fotos').getAll())).filter(okFoto);
+  } catch (e) { idb = null; }
+}
+const okFoto = f => obj(f) && okId(f.id) && okId(f.metaId) && okData(f.data) && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.img);
+function gravarFotos(por, tirar = [], limpar = false) {
+  return new Promise((ok, no) => {
+    if (!idb) return no(new Error('sem armazenamento'));
+    const t = idb.transaction('fotos', 'readwrite'), st = t.objectStore('fotos');
+    if (limpar) st.clear();
+    tirar.forEach(id => st.delete(id));
+    por.forEach(f => st.put(f));
+    t.oncomplete = () => {
+      if (limpar) fotos = [];
+      fotos = fotos.filter(f => !tirar.includes(f.id) && !por.some(p => p.id === f.id)).concat(por);
+      ok();
+    };
+    t.onerror = t.onabort = () => no(t.error);
+  });
+}
+function reduzir(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.width*k)); c.height = Math.max(1, Math.round(im.height*k));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', .8));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); no(new Error('imagem')); };
+    im.src = url;
+  });
+}
+
+/* ---------- cálculo ---------- */
+const meta = id => S.metas.find(m => m.id === id);
+const filhas = m => S.metas.filter(f => f.paiId === m.id).sort((a,b) => a.idx - b.idx);
+const desc = m => [m, ...filhas(m).flatMap(desc)];
+const inicio = m => limites(m.periodo, m.idx)[0];
+const soma = m => { const ids = new Set(desc(m).map(x => x.id)); return S.lanc.reduce((t,l) => ids.has(l.metaId) ? t + l.valor : t, 0); };
+const feitos = m => new Set(S.lanc.filter(l => l.metaId === m.id && l.data >= inicio(m) && l.data <= m.prazo).map(l => l.data)).size;
+const esperados = m => Math.max(1, Math.round(m.vezes * (dia(m.prazo) - dia(inicio(m)) + 1) / 7));
+const media = l => l.length ? l.reduce((t,m) => t + prog(m), 0) / l.length : 0;
+function prog(m) {
+  let p;
+  if (m.tipo === 'num') p = soma(m) / m.alvo;
+  else if (filhas(m).length) p = media(filhas(m));
+  else if (m.tipo === 'simnao') p = m.feito ? 1 : 0;
+  else if (m.tipo === 'sub') p = m.subs.length ? m.subs.filter(s => s.ok).length / m.subs.length : 0;
+  else p = feitos(m) / esperados(m);
+  return Math.min(1, Math.max(0, p));
+}
+const pct = p => Math.floor(p * 100 + 1e-7) + '%';
+function status(m) {
+  const p = prog(m), h = hoje();
+  if (p >= 1 - 1e-9) return 'concluida';
+  if (m.encerrada) return 'encerrada';
+  if (h > m.prazo) return 'atrasada';
+  if (h < inicio(m)) return 'futura';
+  if (m.tipo === 'simnao' && !filhas(m).length) return 'andamento';
+  const d = p - (dia(h) - dia(inicio(m))) / (dia(m.prazo) - dia(inicio(m)) + 1);
+  return d > .1 ? 'adiantado' : d < -.1 ? 'atras' : 'ritmo';
+}
+const raizes = () => S.metas.filter(m => !m.paiId);
+const problemas = () => S.metas.filter(m => !filhas(m).length && ['atrasada','atras'].includes(status(m)));
+function periodosRevisao() {
+  const l = [];
+  for (let i = 1; i <= 12; i++) l.push({id:'m-'+i, ini:limites('mes',i)[0], fim:limites('mes',i)[1], nome:MESES[i-1]});
+  for (let i = 1; i <= 4; i++) l.push({id:'t-'+i, ini:limites('tri',i)[0], fim:limites('tri',i)[1], nome:i+'º trimestre'});
+  return l.filter(p => p.fim < hoje()).sort((a,b) => b.fim.localeCompare(a.fim));
+}
+const metasDoPeriodo = p => S.metas.filter(m => (m.prazo >= p.ini && m.prazo <= p.fim) || (m.tipo === 'habito' && !filhas(m).length && inicio(m) <= p.fim && m.prazo >= p.ini));
+const pendentes = () => periodosRevisao().filter(p => p.fim >= S.config.criadoEm && !S.revisoes.some(r => r.id === p.id) && metasDoPeriodo(p).length);
+
+/* ---------- interface ---------- */
+let aba = 'inicio', fArea = '', fPer = '', fSt = '', fTipo = '', aberto = null, mesCal = 1;
+let tToast;
+function aviso(msg) {
+  const t = $('#toast'), d = $('#ask').open ? $('#ask') : $('#sheet').open ? $('#sheet') : document.body;
+  d.appendChild(t); t.textContent = msg; t.hidden = false;
+  clearTimeout(tToast); tToast = setTimeout(() => t.hidden = true, 4500);
+}
+const temaInicial = document.documentElement.getAttribute('data-theme');
+function tema() {
+  const r = document.documentElement, v = S.config.tema === 'claro' ? 'light' : S.config.tema === 'escuro' ? 'dark' : temaInicial;
+  if (v) r.setAttribute('data-theme', v); else r.removeAttribute('data-theme');
+  const escuro = v ? v === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  $('#btTema').textContent = escuro ? 'Tema claro' : 'Tema escuro';
+}
+function cartao(m) {
+  const a = S.areas.find(x => x.id === m.areaId), p = prog(m), capa = fotos.find(f => f.metaId === m.id && f.capa);
+  return `<button class="meta" style="${estilo(a.cor)}" data-act="abrir" data-id="${m.id}">
+  <span><h3>${esc(m.titulo)}</h3><span>${esc(a.nome)}, ${nomePer(m.periodo,m.idx)}</span></span>
+  ${capa ? `<img src="${capa.img}" alt="">` : `<span class="pct">${pct(p)}</span>`}
+  <span class="bar"><i style="width:${p*100}%"></i></span>
+  <small>${capa ? pct(p) + ', ' : ''}${ST[status(m)]}${m.tipo === 'num' ? `: ${esc(fmt(soma(m),m.unidade))} de ${esc(fmt(m.alvo,m.unidade))}` : ''}</small></button>`;
+}
+function habitoHoje(m) {
+  const a = S.areas.find(x => x.id === m.areaId), h = hoje(), on = S.lanc.some(l => l.metaId === m.id && l.data === h);
+  const d = new Date(); d.setDate(d.getDate() - ((d.getDay()+6)%7)); const seg = iso(d);
+  const sem = new Set(S.lanc.filter(l => l.metaId === m.id && l.data >= seg && l.data <= h).map(l => l.data)).size;
+  return `<button class="hab" style="${estilo(a.cor)}" aria-pressed="${on}" data-act="dia" data-id="${m.id}" data-dia="${h}"><i></i><span>${esc(m.titulo)}<small class="mut">${sem} de ${m.vezes} nesta semana</small></span></button>`;
+}
+function telaInicio() {
+  const h = hoje(), r = raizes(), geral = media(r), C = 2*Math.PI*46;
+  let avisos = '';
+  const rev = pendentes();
+  if (rev.length) avisos += `<div class="note"><span>${rev.length === 1 ? 'Revisão pendente: ' + rev[0].nome : rev.length + ' revisões pendentes'}</span><button data-act="aba" data-v="revisao">Revisar</button></div>`;
+  S.metas.filter(m => !filhas(m).length && !m.encerrada && prog(m) < 1 && m.prazo >= h && inicio(m) <= h && dia(m.prazo) - dia(h) <= 7).forEach(m => {
+    const n = dia(m.prazo) - dia(h);
+    avisos += `<div class="note"><span>${esc(m.titulo)}: ${n === 0 ? 'vence hoje' : n === 1 ? 'vence amanhã' : `vence em ${n} dias`}</span><button data-act="abrir" data-id="${m.id}">Abrir</button></div>`;
+  });
+  if (S.metas.length && dia(h) - dia(S.config.ultimoBackup || S.config.criadoEm) > 30)
+    avisos += `<div class="note"><span>Faz mais de 30 dias sem backup.</span><button data-act="aba" data-v="ajustes">Exportar</button></div>`;
+  let dias;
+  if (h < INI) dias = `<div class="stat s3"><b>${dia(INI)-dia(h)}</b><span>dias para 2027 começar</span></div>`;
+  else if (h > FIM) dias = `<div class="stat s3"><b>0</b><span>dias restantes em 2027</span></div>`;
+  else {
+    const mes = +h.slice(5,7), tri = Math.ceil(mes/3);
+    dias = `<div class="stat s3"><b>${dia(fimMes(mes))-dia(h)+1}</b><span>dias restantes no mês, contando hoje</span></div><div class="stat s4"><b>${dia(fimMes(tri*3))-dia(h)+1}</b><span>dias restantes no trimestre</span></div>`;
+  }
+  const habs = S.metas.filter(m => m.tipo === 'habito' && !filhas(m).length && !m.encerrada && inicio(m) <= h && m.prazo >= h);
+  return `<section class="card hero"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Progresso geral: ${pct(geral)}">
+    <circle cx="60" cy="60" r="46" fill="none" stroke="#56439e" stroke-width="16"/>
+    ${geral > 0 ? `<circle cx="60" cy="60" r="46" fill="none" stroke="#ffc933" stroke-width="16" stroke-dasharray="${geral*C} ${C}" transform="rotate(-90 60 60)"/>` : ''}
+    <text x="60" y="68" text-anchor="middle" fill="#fff" style="font:800 24px var(--fd)">${pct(geral)}</text></svg>
+    <div><h2>Seu 2027</h2><p>${r.length ? `Média de ${r.length} ${r.length === 1 ? 'meta principal' : 'metas principais'}.` : 'Cadastre sua primeira meta para o anel começar a encher.'}</p></div></section>
+  ${r.length ? '' : `<button class="p" data-act="nova">Criar primeira meta</button>`}
+  ${avisos}
+  <div class="stats"><button class="stat s1" data-act="problemas"><b>${problemas().length}</b><span>atrasadas ou fora do ritmo</span></button>
+  <div class="stat s2"><b>${r.filter(m => prog(m) >= 1).length}</b><span>concluídas no ano</span></div>${dias}</div>
+  <section class="card stack"><h2>Áreas</h2>${S.areas.map(a => { const l = r.filter(m => m.areaId === a.id), p = media(l);
+    return `<button class="area-row" style="--c:${a.cor}" data-act="irArea" data-id="${a.id}"><div><span>${esc(a.nome)}</span><span>${l.length ? pct(p) : 'sem metas'}</span></div><div class="bar"><i style="width:${p*100}%"></i></div></button>`; }).join('')}</section>
+  <section class="card stack"><h2>Hábitos de hoje</h2>${habs.length ? habs.map(habitoHoje).join('') : `<p class="mut">${h < INI ? 'Os hábitos aparecem aqui a partir de 1º de janeiro.' : 'Nenhum hábito ativo hoje. Crie uma meta do tipo Hábito.'}</p>`}</section>`;
+}
+const opc = (lista, v) => lista.map(([k,n]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${esc(n)}</option>`).join('');
+function telaMetas() {
+  let l = S.metas.filter(m => (!fArea || m.areaId === fArea) && (!fTipo || m.tipo === fTipo));
+  if (fPer) { const [p,i] = fPer.split('-'); l = l.filter(m => m.periodo === p && (!i || m.idx === +i)); }
+  if (fSt === 'problema') { const ids = new Set(problemas().map(m => m.id)); l = l.filter(m => ids.has(m.id)); }
+  else if (fSt) l = l.filter(m => status(m) === fSt);
+  else if (!fPer) l = l.filter(m => !m.paiId);
+  l.sort((a,b) => a.prazo.localeCompare(b.prazo) || a.titulo.localeCompare(b.titulo));
+  const pers = [['','Qualquer período'],['ano','Anuais'],['tri','Trimestrais'],['mes','Mensais'],
+    ...[1,2,3,4].map(i => ['tri-'+i, i+'º trimestre']), ...MESES.map((n,i) => ['mes-'+(i+1), n])];
+  return `<div class="tabs" role="group" aria-label="Áreas"><button aria-pressed="${!fArea}" data-act="area" data-id="">Todas</button>
+    ${S.areas.map(a => `<button style="${estilo(a.cor)}" aria-pressed="${fArea === a.id}" data-act="area" data-id="${a.id}">${esc(a.nome)}</button>`).join('')}</div>
+  <button class="p" data-act="nova">Nova meta</button>
+  <div class="row"><label>Período<select data-f="per">${opc(pers,fPer)}</select></label>
+  <label>Situação<select data-f="st">${opc([['','Todas'],['problema','Atrasadas ou fora do ritmo'],...Object.entries(ST)],fSt)}</select></label>
+  <label>Tipo<select data-f="tipo">${opc([['','Todos'],...Object.entries(TIPOS)],fTipo)}</select></label></div>
+  ${l.length ? l.map(cartao).join('') : `<div class="card"><p>${S.metas.length ? 'Nenhuma meta com esses filtros.' : 'Ainda não há metas. Toque em Nova meta. Exemplos: ler 12 livros no ano, ou treinar 3 vezes por semana.'}</p></div>`}
+  ${!fPer && !fSt && l.length ? '<p class="mut">As partes de metas divididas aparecem dentro da meta principal ou pelos filtros.</p>' : ''}`;
+}
+function telaRevisao() {
+  const l = periodosRevisao().filter(p => metasDoPeriodo(p).length || S.revisoes.some(r => r.id === p.id));
+  if (!l.length) return `<div class="card stack"><h2>Revisão</h2><p>A revisão de cada mês e trimestre aparece aqui quando o período termina e tem metas. A primeira abre em 1º de fevereiro.</p></div>`;
+  const pend = new Set(pendentes().map(p => p.id));
+  return `<h2>Revisões</h2>${l.map(p => { const ms = metasDoPeriodo(p), r = S.revisoes.find(x => x.id === p.id);
+    const abertas = ms.filter(m => status(m) === 'atrasada');
+    const titulo = p.nome[0].toUpperCase() + p.nome.slice(1);
+    return `<details class="card"${pend.has(p.id) && p.id === [...pend][0] ? ' open' : ''}><summary><b>${titulo}</b> ${r ? '(revisado)' : pend.has(p.id) ? '(pendente)' : ''}</summary><div class="stack" style="margin-top:12px">
+    <p>${ms.filter(m => prog(m) >= 1).length} de ${ms.length} metas concluídas.${abertas.length ? ` Decida o que fazer com ${abertas.length === 1 ? 'a atrasada' : `as ${abertas.length} atrasadas`}: toque na meta para reprogramar ou encerrar.` : ''}</p>
+    ${ms.map(cartao).join('')}
+    <label>Reflexão: o que funcionou e o que mudar?<textarea rows="3" id="ref-${p.id}">${esc(r?.reflexao)}</textarea></label>
+    <button class="p" data-act="revisar" data-id="${p.id}">${r ? 'Atualizar revisão' : 'Concluir revisão'}</button></div></details>`; }).join('')}`;
+}
+function telaAjustes() {
+  let ruim = false; try { ruim = !!localStorage.getItem(BAD); } catch (e) {}
+  return `<section class="card stack"><h2>Backup</h2>
+    <p class="mut">Os dados ficam só neste navegador. Exporte com frequência e guarde o arquivo em Arquivos ou no iCloud.</p>
+    <p>Último backup: <b>${S.config.ultimoBackup ? br(S.config.ultimoBackup) : 'nenhum'}</b></p>
+    <button class="p" data-act="exportar">Exportar backup</button>
+    <label>Importar backup (arquivo .json)<input type="file" id="arq" accept=".json,application/json"></label>
+    <details><summary>Alternativa por texto, sem fotos</summary><div class="stack" style="margin-top:10px">
+      <button data-act="copiar">Copiar backup como texto</button>
+      <label>Cole aqui um backup para importar<textarea id="colar" rows="4"></textarea></label>
+      <button data-act="importarTexto">Importar texto</button></div></details>
+    ${ruim ? '<button data-act="exportarRuim">Copiar dados corrompidos</button>' : ''}</section>
+  <section class="card stack"><h2>Áreas</h2>${S.areas.map(a => `<div class="li"><span class="row"><span class="sw" style="--c:${a.cor}"></span>${esc(a.nome)}</span><button data-act="editArea" data-id="${a.id}">Editar</button></div>`).join('')}
+    <button data-act="editArea" data-id="">Nova área</button></section>
+  <section class="card stack"><h2>Tema</h2><label>Aparência<select data-f="tema">${opc([['auto','Seguir o aparelho'],['claro','Claro'],['escuro','Escuro']],S.config.tema)}</select></label></section>`;
+}
+function render() {
+  tema();
+  $('nav').innerHTML = [['inicio','Início'],['metas','Metas'],['revisao','Revisão'],['ajustes','Ajustes']].map(([k,n]) => `<button data-act="aba" data-v="${k}"${aba === k ? ' aria-current="page"' : ''}>${n}</button>`).join('');
+  const tabs = $('.tabs'), x = tabs ? tabs.scrollLeft : 0;
+  $('#tela').innerHTML = (problema ? `<div class="note" role="alert"><span>${esc(problema)}</span></div>` : '') +
+    {inicio:telaInicio, metas:telaMetas, revisao:telaRevisao, ajustes:telaAjustes}[aba]();
+  if ($('.tabs')) $('.tabs').scrollLeft = x;
+}
+
+/* ---------- folha de detalhe e formulários ---------- */
+const sheet = $('#sheet'), askEl = $('#ask');
+function abrirSheet(html) { $('#sheetIn').innerHTML = html; if (!sheet.open) sheet.showModal(); }
+const topo = t => `<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="min-width:0;overflow-wrap:anywhere">${esc(t)}</h2><button data-act="fechar">Fechar</button></div>`;
+function confirmar(msg, sim = 'Excluir') {
+  return new Promise(ok => {
+    $('#askIn').innerHTML = `<p>${esc(msg)}</p><div class="row"><button id="nao">Cancelar</button><button id="sim" class="p">${esc(sim)}</button></div>`;
+    const fim = v => { askEl.oncancel = null; askEl.close(); ok(v); };
+    $('#nao').onclick = () => fim(false); $('#sim').onclick = () => fim(true);
+    askEl.oncancel = e => { e.preventDefault(); fim(false); };
+    askEl.showModal();
+  });
+}
+function detalhe() {
+  const m = meta(aberto); if (!m) { sheet.close(); return; }
+  const rolagem = sheet.scrollTop;
+  const a = S.areas.find(x => x.id === m.areaId), p = prog(m), st = status(m), fs = filhas(m), h = hoje(), ini = inicio(m);
+  const minhas = fotos.filter(f => f.metaId === m.id), capa = minhas.find(f => f.capa);
+  const linha = minhas.filter(f => !f.capa).sort((x,y) => x.data.localeCompare(y.data) || x.id.localeCompare(y.id));
+  let corpo = '';
+  if (m.tipo === 'simnao' && !fs.length) corpo = `<button class="p" data-act="feito">${m.feito ? 'Reabrir meta' : 'Marcar como concluída'}</button>`;
+  if (m.tipo === 'sub' && !fs.length) corpo = `<section class="card stack"><h3>Subtarefas</h3>${m.subs.map(s => `<div class="li"><label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" data-sub="${s.id}" ${s.ok?'checked':''} style="width:24px;flex:none">${esc(s.t)}</label><button class="d" data-act="delSub" data-id="${s.id}" aria-label="Excluir subtarefa ${esc(s.t)}">Excluir</button></div>`).join('') || '<p class="mut">Adicione a primeira etapa.</p>'}
+    <form class="row" data-form="sub" style="flex-wrap:nowrap"><input name="t" id="novaSub" required maxlength="160" aria-label="Nova subtarefa" placeholder="Nova subtarefa"><button>Adicionar</button></form></section>`;
+  if (m.tipo === 'num') {
+    const ids = new Set(desc(m).map(x => x.id));
+    const hist = S.lanc.filter(l => ids.has(l.metaId)).sort((x,y) => y.data.localeCompare(x.data));
+    corpo = `<section class="card stack"><h3>${esc(fmt(soma(m),m.unidade))} de ${esc(fmt(m.alvo,m.unidade))}</h3>
+    ${h < ini ? `<p class="mut">Os registros abrem em ${br(ini)}.</p>` : `<form class="stack" data-form="lanc"><div class="row"><label>Avanço (+)<input name="valor" id="lValor" inputmode="decimal" required placeholder="Ex.: 1"></label><label>Data<input type="date" name="data" id="lData" min="${ini}" max="${h < m.prazo ? h : m.prazo}" value="${h < m.prazo ? h : m.prazo}" required></label></div><button class="p">Registrar</button><p class="mut">Para corrigir para menos, use um valor negativo ou edite o histórico.${fs.length ? ' Registre dentro de uma parte para contar também no período dela.' : ''}</p></form>`}
+    <h3>Histórico</h3>${hist.map(l => `<div class="li"><span>${br(l.data)}<br><b>${esc(fmt(l.valor,m.unidade))}</b></span><span class="row"><button data-act="editLanc" data-id="${l.id}">Editar</button><button class="d" data-act="delLanc" data-id="${l.id}">Excluir</button></span></div>`).join('') || '<p class="mut">Nenhum registro ainda.</p>'}</section>`;
+  }
+  if (m.tipo === 'habito' && !fs.length) {
+    const d1 = new Date(ANO, mesCal-1, 1), n = new Date(ANO, mesCal, 0).getDate(), marc = new Set(S.lanc.filter(l => l.metaId === m.id).map(l => l.data));
+    let cel = 'DSTQQSS'.split('').map(x => `<b>${x}</b>`).join('') + '<span></span>'.repeat(d1.getDay());
+    for (let i = 1; i <= n; i++) { const d = iso(new Date(ANO, mesCal-1, i));
+      cel += `<button data-act="dia" data-id="${m.id}" data-dia="${d}" aria-label="${br(d)}" aria-pressed="${marc.has(d)}" ${d < ini || d > m.prazo || d > h ? 'disabled' : ''}>${i}</button>`; }
+    corpo = `<section class="card stack"><h3>${feitos(m)} de ${esperados(m)} dias esperados (${m.vezes} por semana)</h3>
+    <div class="row" style="justify-content:space-between"><button data-act="cal" data-v="-1" ${mesCal===1?'disabled':''}>Anterior</button><b>${MESES[mesCal-1]}</b><button data-act="cal" data-v="1" ${mesCal===12?'disabled':''}>Próximo</button></div>
+    <div class="cal">${cel}</div><p class="mut">${h < ini ? `As marcações abrem em ${br(ini)}.` : 'Toque em um dia para marcar ou desmarcar.'}</p></section>`;
+  }
+  const prox = m.periodo === 'ano' ? 'trimestres' : m.periodo === 'tri' ? 'meses' : null;
+  const partes = fs.length ? `<section class="stack"><h3>Partes</h3>${fs.map(cartao).join('')}</section>` : prox ? `<button data-act="dividir">Dividir em ${prox}</button>` : '';
+  abrirSheet(`${topo(m.titulo)}
+  ${capa ? `<img class="capa" src="${capa.img}" alt="Capa da meta">` : ''}
+  <section class="card stack" style="${estilo(a.cor)};background:var(--c);color:var(--t)"><div class="row" style="justify-content:space-between"><span>${esc(a.nome)}, ${nomePer(m.periodo,m.idx)}</span><span class="pct">${pct(p)}</span></div><div>${ST[st]}. Prazo: ${br(m.prazo)}.</div></section>
+  ${m.paiId ? `<button data-act="abrir" data-id="${m.paiId}">Voltar para a meta principal</button>` : ''}
+  ${st === 'atrasada' ? `<section class="card stack"><h3>Esta meta venceu</h3>${h < FIM ? `<form class="row" data-form="prazo"><label>Novo prazo<input type="date" name="prazo" id="nPrazo" min="${h}" max="${FIM}" required></label><button class="p">Reprogramar</button></form>` : ''}<button data-act="encerrar">Encerrar como não cumprida</button></section>` : ''}
+  ${st === 'encerrada' ? '<button data-act="encerrar">Reabrir meta</button>' : ''}
+  ${corpo}${partes}
+  <section class="card stack"><h3>Fotos de progresso</h3>
+    ${linha.length > 1 ? `<div class="fotos">${[['Primeira',linha[0]],['Mais recente',linha[linha.length-1]]].map(([n,f]) => `<figure><img src="${f.img}" alt="${n}"><figcaption><b>${n}</b>, ${br(f.data)}</figcaption></figure>`).join('')}</div><h3>Linha do tempo</h3>` : ''}
+    <div class="fotos">${linha.map(f => `<figure><img src="${f.img}" alt="${esc(f.legenda || 'Foto de ' + br(f.data))}"><figcaption>${br(f.data)}${f.legenda ? ': ' + esc(f.legenda) : ''}</figcaption><button class="d" data-act="delFoto" data-id="${f.id}">Excluir</button></figure>`).join('')}</div>
+    ${linha.length ? '' : '<p class="mut">Adicione fotos ao longo do ano para ver a evolução.</p>'}
+    <label>Legenda da próxima foto<input id="legenda" maxlength="120"></label>
+    <label>Adicionar foto de progresso<input type="file" accept="image/*" data-foto="prog"></label></section>
+  <section class="card stack"><h3>Foto de capa</h3><label>${capa ? 'Trocar a capa' : 'Escolher uma capa'}<input type="file" accept="image/*" data-foto="capa"></label>${capa ? `<button class="d" data-act="delFoto" data-id="${capa.id}">Remover capa</button>` : ''}</section>
+  <label>Notas<textarea id="notas" rows="4">${esc(m.notas)}</textarea></label>
+  <div class="row"><button data-act="editar">Editar meta</button><button class="d" data-act="excluir">Excluir meta</button></div>`);
+  sheet.scrollTop = rolagem;
+}
+function abrir(id) {
+  const m = meta(id); if (!m) return;
+  aberto = id;
+  const h = hoje();
+  mesCal = +(h >= inicio(m) && h <= m.prazo ? h : h > m.prazo ? m.prazo : inicio(m)).slice(5,7);
+  sheet.scrollTop = 0; detalhe(); sheet.scrollTop = 0;
+}
+let editando = null;
+function formMeta(m) {
+  editando = m ? m.id : null;
+  const d = m || {titulo:'', areaId:fArea || S.areas[0].id, tipo:'simnao', periodo:'ano', idx:1, alvo:'', unidade:'', vezes:3};
+  const travaTipo = m && (filhas(m).length || S.lanc.some(l => l.metaId === m.id)), travaPer = m && (m.paiId || filhas(m).length || S.lanc.some(l => l.metaId === m.id));
+  abrirSheet(`${topo(m ? 'Editar meta' : 'Nova meta')}<form class="stack" data-form="meta" novalidate>
+    <label>Título<input name="titulo" id="fTitulo" maxlength="120" value="${esc(d.titulo)}" placeholder="Ex.: Ler 12 livros"></label>
+    <label>Área<select name="areaId" ${m?.paiId ? 'disabled' : ''}>${opc(S.areas.map(a => [a.id,a.nome]), d.areaId)}</select></label>
+    <label>Tipo<select name="tipo" id="fTipoM" ${travaTipo ? 'disabled' : ''}>${opc(Object.entries(TIPOS), d.tipo)}</select></label>
+    <label>Período<select name="periodo" id="fPerM" ${travaPer ? 'disabled' : ''}>${opc([['ano','Anual'],['tri','Trimestral'],['mes','Mensal']], d.periodo)}</select></label>
+    <label id="cTri">Qual trimestre<select name="tri" ${travaPer ? 'disabled' : ''}>${opc([1,2,3,4].map(i => [i,i+'º trimestre']), d.periodo === 'tri' ? d.idx : 1)}</select></label>
+    <label id="cMes">Qual mês<select name="mes" ${travaPer ? 'disabled' : ''}>${opc(MESES.map((n,i) => [i+1,n]), d.periodo === 'mes' ? d.idx : 1)}</select></label>
+    <div class="row" id="cNum"><label>Alvo<input name="alvo" inputmode="decimal" value="${d.tipo === 'num' ? esc(String(d.alvo).replace('.',',')) : ''}" placeholder="Ex.: 12"></label><label>Unidade<input name="unidade" list="un" maxlength="20" value="${esc(d.unidade)}" placeholder="livros, km, R$"></label><datalist id="un"><option value="R$"></datalist></div>
+    <label id="cHab">Vezes por semana<select name="vezes">${opc([1,2,3,4,5,6,7].map(i => [i, i === 7 ? '7 (todo dia)' : i]), d.vezes)}</select></label>
+    ${travaTipo || travaPer ? '<p class="mut">Alguns campos ficam fixos porque a meta já tem registros ou partes.</p>' : ''}
+    <button class="p">Salvar meta</button></form>`);
+  campos();
+}
+function campos() {
+  const t = $('#fTipoM').value, p = $('#fPerM').value;
+  $('#cTri').hidden = p !== 'tri'; $('#cMes').hidden = p !== 'mes'; $('#cNum').hidden = t !== 'num'; $('#cHab').hidden = t !== 'habito';
+}
+function formDividir() {
+  const m = meta(aberto), idxs = m.periodo === 'ano' ? [1,2,3,4] : [m.idx*3-2, m.idx*3-1, m.idx*3], per = m.periodo === 'ano' ? 'tri' : 'mes';
+  const inteiro = Number.isInteger(m.alvo), n = idxs.length;
+  const sug = idxs.map((_,i) => inteiro ? Math.floor(m.alvo/n) + (i < m.alvo % n ? 1 : 0) : i < n-1 ? Math.floor(m.alvo/n*100)/100 : Math.round((m.alvo - Math.floor(m.alvo/n*100)/100*(n-1))*100)/100);
+  abrirSheet(`${topo('Dividir meta')}<form class="stack" data-form="dividir" novalidate>
+  ${m.tipo === 'num' ? `<p>Total: ${esc(fmt(m.alvo,m.unidade))}. Ajuste como quiser. Deixe 0 para não criar aquele período.</p>${idxs.map((k,i) => `<label>${nomePer(per,k)}<input name="v${k}" inputmode="decimal" value="${String(sug[i]).replace('.',',')}"></label>`).join('')}`
+   : `<p>Serão criadas ${n} partes. O progresso da meta passa a ser a média delas.${m.tipo === 'sub' ? ' As subtarefas atuais deixam de contar, então cadastre-as dentro das partes.' : m.tipo === 'simnao' ? ' Cada parte se conclui separadamente.' : ''}</p>`}
+  <button class="p">Criar partes</button></form><button data-act="voltar">Cancelar</button>`);
+}
+function formArea(id) {
+  const a = S.areas.find(x => x.id === id), cor = a ? a.cor : CORES[S.areas.length % CORES.length];
+  abrirSheet(`${topo(a ? 'Editar área' : 'Nova área')}<form class="stack" data-form="area" data-id="${a ? a.id : ''}" novalidate>
+  <label>Nome<input name="nome" maxlength="40" value="${esc(a?.nome)}"></label>
+  <div class="row">${CORES.map(c => `<button type="button" class="sw" style="--c:${c}" data-act="cor" data-v="${c}" aria-label="Cor ${c}" aria-pressed="${c === cor}"></button>`).join('')}</div>
+  <label>Ou escolha outra cor<input type="color" name="cor" id="fCor" value="${cor}"></label>
+  <button class="p">Salvar área</button></form>${a && S.areas.length > 1 ? `<button class="d" data-act="delArea" data-id="${a.id}">Excluir área</button>` : ''}`);
+}
+
+/* ---------- backup ---------- */
+const pacote = comFotos => JSON.stringify({app:'metas2027', v:1, exportadoEm:new Date().toISOString(), dados:S, fotos: comFotos ? fotos : null});
+let downloads = null;
+const dlPronto = window.claude?.use ? window.claude.use('downloads').then(d => downloads = d, () => null) : Promise.resolve();
+const marcaBackup = () => { S.config.ultimoBackup = hoje(); salvar(); render(); };
+async function exportar() {
+  const nome = `metas-2027-backup-${hoje()}.json`, blob = new Blob([pacote(true)], {type:'application/json'});
+  if (window.claude?.use) {
+    await Promise.race([dlPronto, new Promise(r => setTimeout(r, 4000))]);
+    if (!downloads) return aviso('O download não está disponível aqui. Use a alternativa por texto.');
+    try { await downloads.save({filename:nome, data:blob}); marcaBackup(); aviso('Backup exportado.'); }
+    catch (e) { aviso(e?.code === 'declined' ? 'Exportação cancelada.' : 'Não consegui exportar. Tente de novo ou use a alternativa por texto.'); }
+  } else {
+    const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = nome; l.click();
+    setTimeout(() => URL.revokeObjectURL(u), 1000); marcaBackup();
+  }
+}
+async function copiar(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) { abrirSheet(`${topo('Copie o texto')}<textarea rows="10" id="copia" readonly aria-label="Texto do backup">${esc(t)}</textarea>`); $('#copia').select(); return false; }
+}
+async function importar(txt) {
+  let novo, nf;
+  try {
+    const j = JSON.parse(txt);
+    if (j?.app !== 'metas2027') throw new Error();
+    novo = sanear(j.dados);
+    nf = Array.isArray(j.fotos) ? j.fotos.filter(okFoto) : null;
+  } catch (e) { return aviso('Esse conteúdo não é um backup válido do Metas 2027. Nada foi alterado.'); }
+  if (!await confirmar(`Substituir os dados atuais (${S.metas.length} metas) pelo backup (${novo.metas.length} metas)?${nf ? '' : ' Este backup não tem fotos; as fotos atuais serão mantidas.'}`, 'Substituir')) return;
+  if (nf) {
+    try { await gravarFotos(nf, [], true); }
+    catch (e) { return aviso('Não consegui gravar as fotos. Nada foi alterado.'); }
+  }
+  S = novo; problema = ''; salvar(); render(); aviso('Backup importado.');
+}
+
+/* ---------- ações ---------- */
+function mudou() { salvar(); render(); if (sheet.open && aberto) detalhe(); }
+function alternarDia(id, d) {
+  const i = S.lanc.findIndex(l => l.metaId === id && l.data === d);
+  if (i >= 0) S.lanc = S.lanc.filter(l => !(l.metaId === id && l.data === d));
+  else S.lanc.push({id:uid(), metaId:id, data:d, valor:1});
+  mudou();
+}
+const fechar = () => { aberto = null; sheet.close(); render(); };
+sheet.addEventListener('close', () => { if (!sheet.open) aberto = null; });
+const acoes = {
+  aba: b => { aba = b.dataset.v; if (sheet.open) fechar(); render(); scrollTo(0,0); },
+  tema: () => { S.config.tema = $('#btTema').textContent === 'Tema claro' ? 'claro' : 'escuro'; salvar(); render(); },
+  nova: () => { aberto = null; formMeta(null); },
+  abrir: b => abrir(b.dataset.id),
+  fechar, voltar: () => detalhe(),
+  area: b => { fArea = b.dataset.id; render(); },
+  irArea: b => { fArea = b.dataset.id; fPer = fSt = fTipo = ''; aba = 'metas'; render(); scrollTo(0,0); },
+  problemas: () => { fArea = fPer = fTipo = ''; fSt = 'problema'; aba = 'metas'; render(); scrollTo(0,0); },
+  dia: b => alternarDia(b.dataset.id, b.dataset.dia),
+  cal: b => { mesCal += +b.dataset.v; detalhe(); },
+  feito: () => { const m = meta(aberto); m.feito = !m.feito; mudou(); },
+  encerrar: async () => { const m = meta(aberto); if (!m.encerrada && !await confirmar('Encerrar como não cumprida? O percentual alcançado continua na média.', 'Encerrar')) return; m.encerrada = !m.encerrada; mudou(); },
+  delSub: async b => { if (!await confirmar('Excluir esta subtarefa?')) return; const m = meta(aberto); m.subs = m.subs.filter(s => s.id !== b.dataset.id); mudou(); },
+  delLanc: async b => { if (!await confirmar('Excluir este registro?')) return; S.lanc = S.lanc.filter(l => l.id !== b.dataset.id); mudou(); },
+  editLanc: b => { const l = S.lanc.find(x => x.id === b.dataset.id), m = meta(l.metaId);
+    abrirSheet(`${topo('Editar registro')}<form class="stack" data-form="editLanc" data-id="${l.id}" novalidate><label>Valor<input name="valor" inputmode="decimal" value="${String(l.valor).replace('.',',')}"></label><label>Data<input type="date" name="data" min="${inicio(m)}" max="${m.prazo}" value="${l.data}"></label><button class="p">Salvar</button></form><button data-act="voltar">Cancelar</button>`); },
+  dividir: formDividir,
+  editar: () => formMeta(meta(aberto)),
+  excluir: async () => {
+    const m = meta(aberto), ids = new Set(desc(m).map(x => x.id));
+    if (!await confirmar(`Excluir "${m.titulo}"${ids.size > 1 ? ' e suas partes' : ''}, com registros e fotos?`)) return;
+    const fs = fotos.filter(f => ids.has(f.metaId)).map(f => f.id);
+    if (fs.length) { try { await gravarFotos([], fs); } catch (e) { return aviso('Não consegui excluir as fotos. Tente de novo.'); } }
+    S.metas = S.metas.filter(x => !ids.has(x.id)); S.lanc = S.lanc.filter(l => !ids.has(l.metaId)); salvar(); fechar();
+  },
+  delFoto: async b => { if (!await confirmar('Excluir esta foto?')) return; try { await gravarFotos([], [b.dataset.id]); } catch (e) { return aviso('Não consegui excluir a foto.'); } render(); detalhe(); },
+  cor: b => { $('#fCor').value = b.dataset.v; document.querySelectorAll('#sheet .sw').forEach(x => x.setAttribute('aria-pressed', x === b)); },
+  editArea: b => { aberto = null; formArea(b.dataset.id); },
+  delArea: b => {
+    const a = S.areas.find(x => x.id === b.dataset.id), n = S.metas.filter(m => m.areaId === a.id).length;
+    if (!n) return confirmar(`Excluir a área "${a.nome}"?`).then(ok => { if (!ok) return; S.areas = S.areas.filter(x => x !== a); if (fArea === a.id) fArea = ''; salvar(); fechar(); });
+    abrirSheet(`${topo('Excluir área')}<form class="stack" data-form="delArea" data-id="${a.id}"><p>${n === 1 ? 'Há 1 meta' : `Há ${n} metas`} em ${esc(a.nome)}. Para onde mover?</p><label>Nova área<select name="destino">${opc(S.areas.filter(x => x !== a).map(x => [x.id,x.nome]))}</select></label><button class="p">Mover e excluir área</button></form>`);
+  },
+  revisar: b => { const id = b.dataset.id, t = $('#ref-'+id).value.slice(0,2000);
+    S.revisoes = S.revisoes.filter(r => r.id !== id).concat({id, reflexao:t, data:hoje()}); salvar(); render(); aviso('Revisão salva.'); },
+  exportar,
+  copiar: async () => { if (await copiar(pacote(false))) { aviso('Copiado, sem as fotos. Cole em Notas e guarde.'); } },
+  exportarRuim: async () => { let r = ''; try { r = localStorage.getItem(BAD) || ''; } catch (e) {} if (await copiar(r)) aviso('Dados originais copiados.'); },
+  importarTexto: () => importar($('#colar').value)
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) acoes[b.dataset.act]?.(b); });
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, v = Object.fromEntries(new FormData(f)), tipo = f.dataset.form;
+  if (tipo === 'meta') {
+    const m = editando ? meta(editando) : null;
+    const t = v.tipo || m.tipo, per = v.periodo || m.periodo;
+    const idx = m && !v.periodo ? m.idx : per === 'tri' ? +v.tri : per === 'mes' ? +v.mes : 0;
+    const titulo = v.titulo.trim(), alvo = lerNum(v.alvo);
+    if (!titulo) return aviso('Dê um título à meta.');
+    if (t === 'num' && !(alvo > 0)) return aviso('Informe um alvo maior que zero.');
+    const novo = m || {id:uid(), paiId:null, subs:[], notas:'', feito:false, encerrada:false};
+    const mudouPer = !m || m.periodo !== per || m.idx !== idx;
+    Object.assign(novo, {titulo, areaId:v.areaId || novo.areaId, tipo:t, periodo:per, idx, alvo:t === 'num' ? alvo : 1, unidade:t === 'num' ? v.unidade.trim() : '', vezes:+v.vezes});
+    if (mudouPer) novo.prazo = limites(per, idx)[1];
+    if (!m) S.metas.push(novo); else desc(m).forEach(x => { x.areaId = m.areaId; x.unidade = m.unidade; x.vezes = m.vezes; });
+    salvar(); render(); abrir(novo.id);
+  } else if (tipo === 'dividir') {
+    const m = meta(aberto), per = m.periodo === 'ano' ? 'tri' : 'mes';
+    const idxs = per === 'tri' ? [1,2,3,4] : [m.idx*3-2, m.idx*3-1, m.idx*3];
+    const vals = idxs.map(k => m.tipo === 'num' ? lerNum(v['v'+k]) : 1);
+    if (vals.some(x => !(x >= 0)) || !vals.some(x => x > 0)) return aviso('Use números a partir de 0, com pelo menos um maior que zero.');
+    const criar = () => {
+      const novas = idxs.map((k,i) => vals[i] > 0 ? {id:uid(), areaId:m.areaId, paiId:m.id, titulo:`${m.titulo.slice(0,100)} (${nomePer(per,k)})`, tipo:m.tipo, periodo:per, idx:k, prazo:limites(per,k)[1], alvo:m.tipo === 'num' ? vals[i] : 1, unidade:m.unidade, vezes:m.vezes, subs:[], notas:'', feito:false, encerrada:false} : null).filter(Boolean);
+      S.metas.push(...novas);
+      if (m.tipo !== 'sub') S.lanc.filter(l => l.metaId === m.id).forEach(l => { const d = novas.find(x => l.data >= inicio(x) && l.data <= x.prazo); if (d) l.metaId = d.id; });
+      mudou();
+    };
+    const total = Math.round(vals.reduce((a,b) => a+b, 0)*100)/100;
+    if (m.tipo === 'num' && Math.abs(total - m.alvo) > .005) confirmar(`As partes somam ${fmt(total,m.unidade)}, mas a meta é ${fmt(m.alvo,m.unidade)}. Criar assim mesmo?`, 'Criar').then(ok => ok && criar());
+    else criar();
+  } else if (tipo === 'lanc' || tipo === 'editLanc') {
+    const valor = lerNum(v.valor), m = tipo === 'lanc' ? meta(aberto) : meta(S.lanc.find(l => l.id === f.dataset.id).metaId);
+    if (!Number.isFinite(valor) || valor === 0) return aviso('Digite um número diferente de zero.');
+    if (!okData(v.data) || v.data < inicio(m) || v.data > m.prazo || v.data > hoje()) return aviso('Escolha uma data até hoje, dentro do período da meta.');
+    if (tipo === 'lanc') S.lanc.push({id:uid(), metaId:m.id, data:v.data, valor});
+    else Object.assign(S.lanc.find(l => l.id === f.dataset.id), {valor, data:v.data});
+    mudou();
+  } else if (tipo === 'sub') {
+    if (!v.t.trim()) return;
+    meta(aberto).subs.push({id:uid(), t:v.t.trim(), ok:false}); mudou(); $('#novaSub')?.focus();
+  } else if (tipo === 'prazo') {
+    if (!okData(v.prazo) || v.prazo < hoje() || v.prazo > FIM) return aviso('Escolha uma data de hoje até 31/12/2027.');
+    meta(aberto).prazo = v.prazo; mudou();
+  } else if (tipo === 'area') {
+    const nome = v.nome.trim(); if (!nome) return aviso('Dê um nome à área.');
+    const a = S.areas.find(x => x.id === f.dataset.id);
+    if (a) Object.assign(a, {nome, cor:v.cor}); else S.areas.push({id:uid(), nome, cor:v.cor});
+    salvar(); fechar();
+  } else if (tipo === 'delArea') {
+    S.metas.forEach(m => { if (m.areaId === f.dataset.id) m.areaId = v.destino; });
+    S.areas = S.areas.filter(a => a.id !== f.dataset.id); if (fArea === f.dataset.id) fArea = ''; salvar(); fechar();
+  }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'fTipoM' || t.id === 'fPerM') return campos();
+  if (t.dataset.f) {
+    if (t.dataset.f === 'per') fPer = t.value; else if (t.dataset.f === 'st') fSt = t.value; else if (t.dataset.f === 'tipo') fTipo = t.value; else { S.config.tema = t.value; salvar(); }
+    return render();
+  }
+  if (t.dataset.sub) { meta(aberto).subs.find(s => s.id === t.dataset.sub).ok = t.checked; return mudou(); }
+  if (t.dataset.foto && t.files[0]) {
+    const id = aberto, capa = t.dataset.foto === 'capa', legenda = capa ? '' : $('#legenda').value.trim();
+    let img; try { img = await reduzir(t.files[0]); } catch (x) { return aviso('Não consegui ler essa imagem.'); }
+    if (!meta(id)) return;
+    try { await gravarFotos([{id:uid(), metaId:id, data:hoje(), legenda, capa, img}], capa ? fotos.filter(f => f.metaId === id && f.capa).map(f => f.id) : []); }
+    catch (x) { return aviso('Não consegui salvar a foto. O armazenamento pode estar cheio ou bloqueado.'); }
+    render(); if (aberto === id) detalhe();
+  }
+  if (t.id === 'arq' && t.files[0]) { const f = t.files[0]; t.value = ''; try { importar(await f.text()); } catch (x) { aviso('Não consegui ler o arquivo.'); } }
+});
+document.addEventListener('input', e => { if (e.target.id === 'notas' && meta(aberto)) { meta(aberto).notas = e.target.value; salvar(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !sheet.open && !document.activeElement?.matches('textarea,input')) render(); });
+
+S = carregar();
+if (!problema) salvar();
+render();
+abrirFotos().then(() => { render(); if (!idb) aviso('As fotos não estão disponíveis neste navegador.'); });
+})();
+</script>
+
+</body>
+</html>
