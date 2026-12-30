@@ -11,10 +11,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
 /* Layout: coluna única para celular, barra de abas embaixo, cartões na cor de cada área */
-:root{--bg:#f4f2ff;--card:#fff;--fg:#1c1640;--mut:#5c5780;--line:#ddd9f0;--prim:#3b22a8;--on:#fff;--sun:#ffc933;--bad:#b42335;--warn:#8a5200;--good:#0b7a52;
+:root{--bg:#f6f4fc;--card:rgba(255,255,255,.55);--solid:#fdfcff;--fg:#2b2650;--mut:#5f5a80;--line:rgba(255,255,255,.75);--prim:#6b5bb5;--on:#fff;--sun:#c99a2e;--sunbg:rgba(255,226,160,.6);--bad:#a62f47;--b1:#d9ccff;--b2:#bfeee4;--b3:#ffd3e2;--mix:45%;
 --fd:'Bricolage Grotesque',system-ui,sans-serif;--fb:'DM Sans',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#100d24;--card:#1c1838;--fg:#f1efff;--mut:#aca7cf;--line:#342f5c;--prim:#b3a3ff;--on:#160f3a;--bad:#ff8d99;--warn:#ffc267;--good:#5fd6a4;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#100d24;--card:#1c1838;--fg:#f1efff;--mut:#aca7cf;--line:#342f5c;--prim:#b3a3ff;--on:#160f3a;--bad:#ff8d99;--warn:#ffc267;--good:#5fd6a4;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17152a;--card:rgba(48,43,82,.55);--solid:#262243;--fg:#f0eefc;--mut:#bcb8da;--line:rgba(255,255,255,.14);--prim:#c3b6f7;--on:#201a45;--bad:#ffabb4;--sun:#f4d38a;--sunbg:rgba(244,211,138,.2);--b1:#3a2f6e;--b2:#1f4a57;--b3:#5a2f4e;--mix:34%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17152a;--card:rgba(48,43,82,.55);--solid:#262243;--fg:#f0eefc;--mut:#bcb8da;--line:rgba(255,255,255,.14);--prim:#c3b6f7;--on:#201a45;--bad:#ffabb4;--sun:#f4d38a;--sunbg:rgba(244,211,138,.2);--b1:#3a2f6e;--b2:#1f4a57;--b3:#5a2f4e;--mix:34%;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--fb)}
 h1,h2,h3{font-family:var(--fd);margin:0;line-height:1.15;text-wrap:balance}
@@ -80,6 +80,42 @@ figure img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
 .sw[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:2px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:12px;border-radius:12px;text-align:center;z-index:20}
 dialog #toast{position:sticky;bottom:8px;left:auto;right:auto;margin:0 16px}
+
+/* vidro pastel */
+body{background:var(--bg);min-height:100dvh}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(38rem 38rem at 0% 8%,var(--b1),transparent 70%),radial-gradient(34rem 34rem at 100% 40%,var(--b2),transparent 70%),radial-gradient(36rem 36rem at 30% 100%,var(--b3),transparent 70%)}
+body{background:transparent}html{background:var(--bg)}
+.card,.meta,.stat,nav,.note,button:not(.p){-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+.card,.stat,.meta{border:1px solid var(--line);box-shadow:0 8px 28px rgba(60,45,120,.09)}
+input,select,textarea{background:var(--solid)}
+input,select,textarea,button{border-color:color-mix(in srgb,var(--prim) 28%,transparent)}
+dialog{background:var(--solid)}
+.hero{background:var(--card);color:var(--fg)}
+.s1{background:color-mix(in srgb,#f3b0ad var(--mix),var(--card))}.s2{background:color-mix(in srgb,#a5dcc2 var(--mix),var(--card))}.s3{background:color-mix(in srgb,#ffdf8f var(--mix),var(--card))}.s4{background:color-mix(in srgb,#9cc3f5 var(--mix),var(--card))}
+.meta{background:color-mix(in srgb,var(--c) var(--mix),var(--card));color:var(--fg)}
+.meta .bar{background:var(--card)}.meta .bar i{background:color-mix(in srgb,var(--c) 75%,var(--fg))}
+.tabs button[aria-pressed=true],.cal button[aria-pressed=true]{color:#2b2650}
+.note{background:var(--sunbg);color:var(--fg);border:1px solid var(--line)}
+.note button{background:var(--prim);color:var(--on)}
+.stats .s1,.stats .s2,.stats .s3,.stats .s4{color:var(--fg)}
+.marca{display:none}
+/* computador */
+@media (min-width:900px){
+ .wrap{max-width:1180px;margin:0 auto 0 220px;padding-block:28px 48px;padding-left:32px;padding-right:32px}
+ nav{top:0;right:auto;bottom:0;width:220px;display:flex;flex-direction:column;border:0;border-right:1px solid var(--line);padding:28px 16px;gap:8px}
+ nav button{font-size:1rem;text-align:left;padding:10px 16px}
+ .marca{display:block;font:800 1.4rem var(--fd);padding:0 16px 20px}
+ header h1{visibility:hidden}
+ dialog{margin:auto;border-radius:24px;width:min(92%,720px);max-height:88dvh;box-shadow:0 24px 80px rgba(30,20,70,.35)}
+ #toast{left:auto;right:24px;bottom:24px;max-width:420px}
+ .grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+ .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
+}
+.grade,.cards,.col{min-width:0}
+.cards{gap:14px}
+@media (max-width:899px){.grade,.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}}
+.col{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.movel .so-pc{display:none!important}
 </style>
 </head>
 <body>
@@ -99,7 +135,9 @@ dialog #toast{position:sticky;bottom:8px;left:auto;right:auto;margin:0 16px}
 const KEY = 'metas2027', BAD = 'metas2027-corrompido', ANO = 2027;
 const INI = '2027-01-01', FIM = '2027-12-31';
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-const CORES = ['#1d63d8','#7b3fd1','#0b7a52','#c4500a','#c92a6a','#08747f','#c8313a','#4146c4'];
+const CORES = ['#9cc3f5','#c5aef0','#a5dcc2','#f7c3a1','#f4b3cd','#a3dbe0','#f3b0ad','#b6bdf5'];
+const ANTIGAS = ['#1d63d8','#7b3fd1','#0b7a52','#c4500a','#c92a6a','#08747f','#c8313a','#4146c4'];
+const pastel = c => ANTIGAS.includes(c) ? CORES[ANTIGAS.indexOf(c)] : c;
 const TIPOS = {simnao:'Sim ou não', num:'Numérica ou em R$', habito:'Hábito', sub:'Com subtarefas'};
 const ST = {concluida:'Concluída', atrasada:'Atrasada', futura:'Ainda não começou', andamento:'Em andamento', adiantado:'Adiantado', ritmo:'No ritmo', atras:'Atrás do ritmo', encerrada:'Não cumprida'};
 const $ = s => document.querySelector(s);
@@ -125,13 +163,13 @@ const nomePer = (per, i) => per === 'mes' ? MESES[i-1] : per === 'tri' ? i + 'º
 /* ---------- dados ---------- */
 const padrao = () => ({ v:1,
   areas: ['Saúde','Estudo','Financeiro','Hobbies','Relacionamentos'].map((nome,i) => ({id:'a'+(i+1), nome, cor:CORES[i]})),
-  metas:[], lanc:[], revisoes:[], config:{tema:'auto', ultimoBackup:null, criadoEm:hoje()} });
+  metas:[], lanc:[], revisoes:[], sync:{u:{},del:{}}, config:{tema:'auto', ultimoBackup:null, criadoEm:hoje()} });
 const okId = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v);
 const okData = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const obj = v => v && typeof v === 'object';
 function sanear(d) {
   if (!obj(d) || !Array.isArray(d.areas) || !Array.isArray(d.metas) || !Array.isArray(d.lanc)) throw new Error('formato');
-  const areas = d.areas.filter(a => obj(a) && okId(a.id)).map(a => ({id:a.id, nome:String(a.nome||'Área').slice(0,40), cor:/^#[0-9a-f]{6}$/i.test(a.cor) ? a.cor : CORES[0]}));
+  const areas = d.areas.filter(a => obj(a) && okId(a.id)).map(a => ({id:a.id, nome:String(a.nome||'Área').slice(0,40), cor:/^#[0-9a-f]{6}$/i.test(a.cor) ? pastel(a.cor) : CORES[0]}));
   if (!areas.length) areas.push(...padrao().areas);
   const metas = d.metas.filter(m => obj(m) && okId(m.id) && TIPOS[m.tipo] && ['ano','tri','mes'].includes(m.periodo)).map(m => {
     const max = m.periodo === 'mes' ? 12 : m.periodo === 'tri' ? 4 : 0;
@@ -146,7 +184,7 @@ function sanear(d) {
   const ids = new Set(metas.map(m => m.id));
   metas.forEach(m => { if (m.paiId && (!ids.has(m.paiId) || m.paiId === m.id || m.periodo === 'ano')) m.paiId = null; });
   const c = obj(d.config) ? d.config : {};
-  return { v:1, areas, metas,
+  return { v:1, areas, metas, sync: limparSync(d.sync),
     lanc: d.lanc.filter(l => obj(l) && okId(l.id) && ids.has(l.metaId) && okData(l.data) && Number.isFinite(+l.valor)).map(l => ({id:l.id, metaId:l.metaId, data:l.data, valor:+l.valor})),
     revisoes: (Array.isArray(d.revisoes) ? d.revisoes : []).filter(r => obj(r) && /^[mt]-\d{1,2}$/.test(r.id)).map(r => ({id:r.id, reflexao:String(r.reflexao||''), data:okData(r.data)?r.data:hoje()})),
     config:{ tema:['auto','claro','escuro'].includes(c.tema)?c.tema:'auto', ultimoBackup:okData(c.ultimoBackup)?c.ultimoBackup:null, criadoEm:okData(c.criadoEm)?c.criadoEm:hoje() } };
@@ -164,9 +202,149 @@ function carregar() {
     return padrao();
   }
 }
-function salvar() {
+function salvar(local) {
+  if (!local) { carimbar(); agendar(); }
   try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
   catch (e) { aviso('Não consegui salvar. Exporte um backup agora, em Ajustes.'); return false; }
+}
+
+/* ---------- sincronização (repositório privado no GitHub) ---------- */
+const CHAVE_SYNC = 'metas2027-sync', COLS = ['areas','metas','lanc','revisoes'];
+let sombra = new Map(), suja = false, sincronizando = false, rodando = false, denovo = false, tSync, estadoSync = '';
+function limparSync(x) {
+  const m = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k,v]) => /^(areas|metas|lanc|revisoes|fotos):[\w-]{1,40}$/.test(k) && Number.isFinite(v)));
+  return { u:m(x?.u), del:m(x?.del) };
+}
+const itens = d => new Map(COLS.flatMap(c => d[c].map(r => [c + ':' + r.id, JSON.stringify(r)])));
+function fotografar() { sombra = itens(S); }
+function carimbar() {
+  const agora = Date.now(), atual = itens(S);
+  atual.forEach((v,k) => { if (sombra.get(k) !== v) { S.sync.u[k] = Math.max(agora, (S.sync.del[k] || 0) + 1); suja = true; } });
+  sombra.forEach((v,k) => { if (!atual.has(k)) { S.sync.del[k] = Math.max(agora, (S.sync.u[k] || 0) + 1); suja = true; } });
+  sombra = atual;
+}
+function marcarFotos(por, tiradas) {
+  const agora = Date.now();
+  tiradas.forEach(id => S.sync.del['fotos:'+id] = agora);
+  por.forEach(f => S.sync.u['fotos:'+f.id] = agora + 1);
+  salvar(); suja = true; agendar();
+}
+const apagada = (s,k) => (s.del[k] || 0) > (s.u[k] || 0);
+function mesclar(a, b) {
+  const sync = { u:{...a.sync.u}, del:{...a.sync.del} };
+  for (const t of ['u','del']) for (const [k,v] of Object.entries(b.sync[t])) sync[t][k] = Math.max(v, sync[t][k] || 0);
+  const out = { v:1, sync, config:{...a.config, criadoEm: a.config.criadoEm < b.config.criadoEm ? a.config.criadoEm : b.config.criadoEm} };
+  for (const c of COLS) {
+    const mapa = new Map(a[c].map(r => [r.id, r]));
+    for (const r of b[c]) {
+      const k = c + ':' + r.id, meu = mapa.get(r.id);
+      if (!meu || (b.sync.u[k] || 0) >= (a.sync.u[k] || 0)) mapa.set(r.id, r);
+    }
+    out[c] = [...mapa.values()].filter(r => !apagada(sync, c + ':' + r.id));
+  }
+  return sanear(out);
+}
+const canon = v => Array.isArray(v) ? '[' + v.map(canon).sort().join(',') + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => k + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v);
+const comum = d => canon([d.areas, d.metas, d.lanc, d.revisoes, d.sync, d.config.criadoEm]);
+function cfgSync() { try { const c = JSON.parse(localStorage.getItem(CHAVE_SYNC)); return c?.token ? c : null; } catch (e) { return null; } }
+const paraB64 = t => { const b = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
+const deB64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')), c => c.charCodeAt(0)));
+async function gh(c, caminho, opc = {}, cru = false) {
+  const r = await fetch(`https://api.github.com/repos/${c.dono}/${c.repo}${caminho}`, { ...opc, cache:'no-store',
+    headers:{ Authorization:'Bearer ' + c.token, Accept: cru ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' } });
+  if (r.status === 404 && (!opc.method || opc.method === 'DELETE')) return null;
+  if (!r.ok) throw Object.assign(new Error('github'), {status:r.status});
+  return cru ? r.text() : r.json();
+}
+const dialogoAberto = () => $('#ask').open || !!document.querySelector('#sheet [data-form=meta],#sheet [data-form=dividir],#sheet [data-form=editLanc],#sheet [data-form=area],#sheet [data-form=delArea]');
+function mostrar(t) { estadoSync = t; const el = $('#estado'); if (el) el.textContent = t; }
+function agendar(ms = 3000) { clearTimeout(tSync); if (cfgSync()) tSync = setTimeout(() => sincronizar(), ms); }
+function redesenhar() {
+  const a = document.activeElement;
+  if (a?.matches('input:not([type=file]):not([type=checkbox]),textarea,select')) return;
+  render(); if (sheet.open && aberto) detalhe();
+}
+async function sincronizar(manual) {
+  const c = cfgSync();
+  if (!c || problema) return;
+  if (rodando) { denovo = true; return; }
+  if (dialogoAberto()) return agendar(5000);
+  rodando = true; mostrar('Sincronizando...');
+  try {
+    let mudouTela = false;
+    for (let tent = 0; ; tent++) {
+      const arq = await gh(c, '/contents/dados.json');
+      let remoto = null;
+      if (arq) {
+        const txt = arq.content ? deB64(arq.content) : await gh(c, '/contents/dados.json', {}, true);
+        const j = JSON.parse(txt);
+        if (j.v > 1) throw Object.assign(new Error('versao'), {status:'versao'});
+        remoto = sanear(j);
+      }
+      if (dialogoAberto()) { agendar(5000); return mostrar(''); }
+      if (remoto) {
+        const junto = mesclar(S, remoto);
+        if (comum(junto) !== comum(S)) { S = junto; mudouTela = true; }
+        fotografar(); salvar(true);
+      }
+      suja = false;
+      if (remoto && comum(remoto) === comum(S)) break;
+      const corpo = JSON.stringify({ ...S, config:{criadoEm:S.config.criadoEm} });
+      try { await gh(c, '/contents/dados.json', {method:'PUT', body:JSON.stringify({message:'Atualiza dados', content:paraB64(corpo), sha:arq?.sha})}); break; }
+      catch (e) { suja = true; if (![409,422].includes(e.status) || tent >= 3) throw e; }
+    }
+    if (idb) mudouTela = await sincronizarFotos(c) || mudouTela;
+    mostrar('Sincronizado às ' + new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}));
+    if (mudouTela) redesenhar();
+    if (manual) aviso('Sincronizado.');
+  } catch (e) {
+    const msg = e.status === 401 ? 'A chave de acesso é inválida ou venceu. Conecte de novo.' : e.status === 403 ? 'O GitHub recusou o acesso. Confira a permissão Contents: Read and write da chave.'
+      : e.status === 'versao' ? 'Outro aparelho usa uma versão mais nova do app. Recarregue a página.' : 'Não consegui sincronizar. Seus dados estão salvos aqui; tento de novo depois.';
+    mostrar(msg); if (manual || e.status === 401) aviso(msg);
+  } finally {
+    rodando = false;
+    if (denovo) { denovo = false; agendar(1000); }
+  }
+}
+async function sincronizarFotos(c) {
+  const lista = await gh(c, '/contents/fotos') || [];
+  const la = new Map(lista.filter(a => a.name.endsWith('.json')).map(a => [a.name.slice(0,-5), a.sha]));
+  let mudouAqui = false;
+  sincronizando = true;
+  try {
+    const locais = fotos.filter(f => apagada(S.sync, 'fotos:'+f.id)).map(f => f.id);
+    if (locais.length) { await gravarFotos([], locais); mudouAqui = true; }
+    for (const [id,sha] of la) {
+      if (apagada(S.sync, 'fotos:'+id)) await gh(c, `/contents/fotos/${id}.json`, {method:'DELETE', body:JSON.stringify({message:'Remove foto', sha})});
+      else if (!fotos.some(f => f.id === id)) {
+        const f = JSON.parse(await gh(c, `/contents/fotos/${id}.json`, {}, true));
+        if (okFoto(f) && f.id === id) { await gravarFotos([f]); mudouAqui = true; }
+      }
+    }
+    for (const f of fotos.filter(f => !la.has(f.id)))
+      await gh(c, `/contents/fotos/${f.id}.json`, {method:'PUT', body:JSON.stringify({message:'Adiciona foto', content:paraB64(JSON.stringify(f))})});
+  } finally { sincronizando = false; }
+  return mudouAqui;
+}
+async function conectar(v) {
+  const c = {dono:v.dono.trim(), repo:v.repo.trim(), token:v.token.trim()};
+  if (!/^[\w-]+$/.test(c.dono) || !/^[\w.-]+$/.test(c.repo) || !c.token) return aviso('Preencha usuário, repositório e chave.');
+  try {
+    const r = await gh(c, '');
+    if (!r) return aviso('Repositório não encontrado. Confira o nome e se a chave tem acesso a ele.');
+    if (!r.private) return aviso('Esse repositório é público. Use um repositório privado para seus dados.');
+  } catch (e) { return aviso(e.status === 401 ? 'Chave de acesso inválida.' : 'Não consegui falar com o GitHub. Confira a internet.'); }
+  try { localStorage.setItem(CHAVE_SYNC, JSON.stringify(c)); } catch (e) { return aviso('Este navegador não deixou guardar a chave.'); }
+  document.activeElement?.blur(); render(); sincronizar(true);
+}
+function blocoSync() {
+  const c = cfgSync();
+  return c ? `<section class="card stack"><h2>Sincronização</h2><p>Conectado a <b>${esc(c.dono)}/${esc(c.repo)}</b>.</p><p class="mut" id="estado" role="status">${esc(estadoSync)}</p>
+    <div class="row"><button class="p" data-act="sincronizar">Sincronizar agora</button><button data-act="desconectar">Desconectar</button></div></section>`
+  : `<section class="card stack"><h2>Sincronização</h2><p class="mut">Conecte o computador e o celular ao mesmo repositório privado para os dois verem os mesmos dados.</p>
+    <form class="stack" data-form="sync" novalidate><label>Usuário do GitHub<input name="dono" value="lpeconick" autocapitalize="off" autocorrect="off"></label>
+    <label>Repositório privado<input name="repo" value="metas-2027-dados" autocapitalize="off" autocorrect="off"></label>
+    <label>Chave de acesso (token)<input name="token" type="password" autocomplete="off"></label><button class="p">Conectar</button></form></section>`;
 }
 
 /* ---------- fotos (IndexedDB) ---------- */
@@ -189,6 +367,7 @@ function gravarFotos(por, tirar = [], limpar = false) {
     tirar.forEach(id => st.delete(id));
     por.forEach(f => st.put(f));
     t.oncomplete = () => {
+      if (!sincronizando) marcarFotos(por, limpar ? fotos.map(f => f.id).concat(tirar) : tirar);
       if (limpar) fotos = [];
       fotos = fotos.filter(f => !tirar.includes(f.id) && !por.some(p => p.id === f.id)).concat(por);
       ok();
@@ -298,18 +477,18 @@ function telaInicio() {
     dias = `<div class="stat s3"><b>${dia(fimMes(mes))-dia(h)+1}</b><span>dias restantes no mês, contando hoje</span></div><div class="stat s4"><b>${dia(fimMes(tri*3))-dia(h)+1}</b><span>dias restantes no trimestre</span></div>`;
   }
   const habs = S.metas.filter(m => m.tipo === 'habito' && !filhas(m).length && !m.encerrada && inicio(m) <= h && m.prazo >= h);
-  return `<section class="card hero"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Progresso geral: ${pct(geral)}">
-    <circle cx="60" cy="60" r="46" fill="none" stroke="#56439e" stroke-width="16"/>
-    ${geral > 0 ? `<circle cx="60" cy="60" r="46" fill="none" stroke="#ffc933" stroke-width="16" stroke-dasharray="${geral*C} ${C}" transform="rotate(-90 60 60)"/>` : ''}
-    <text x="60" y="68" text-anchor="middle" fill="#fff" style="font:800 24px var(--fd)">${pct(geral)}</text></svg>
+  return `<div class="grade"><div class="col"><section class="card hero"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Progresso geral: ${pct(geral)}">
+    <circle cx="60" cy="60" r="46" fill="none" stroke="var(--line)" stroke-width="16"/>
+    ${geral > 0 ? `<circle cx="60" cy="60" r="46" fill="none" stroke="#a996ea" stroke-width="16" stroke-dasharray="${geral*C} ${C}" transform="rotate(-90 60 60)"/>` : ''}
+    <text x="60" y="68" text-anchor="middle" fill="var(--fg)" style="font:800 24px var(--fd)">${pct(geral)}</text></svg>
     <div><h2>Seu 2027</h2><p>${r.length ? `Média de ${r.length} ${r.length === 1 ? 'meta principal' : 'metas principais'}.` : 'Cadastre sua primeira meta para o anel começar a encher.'}</p></div></section>
   ${r.length ? '' : `<button class="p" data-act="nova">Criar primeira meta</button>`}
   ${avisos}
   <div class="stats"><button class="stat s1" data-act="problemas"><b>${problemas().length}</b><span>atrasadas ou fora do ritmo</span></button>
   <div class="stat s2"><b>${r.filter(m => prog(m) >= 1).length}</b><span>concluídas no ano</span></div>${dias}</div>
-  <section class="card stack"><h2>Áreas</h2>${S.areas.map(a => { const l = r.filter(m => m.areaId === a.id), p = media(l);
+  </div><div class="col"><section class="card stack"><h2>Áreas</h2>${S.areas.map(a => { const l = r.filter(m => m.areaId === a.id), p = media(l);
     return `<button class="area-row" style="--c:${a.cor}" data-act="irArea" data-id="${a.id}"><div><span>${esc(a.nome)}</span><span>${l.length ? pct(p) : 'sem metas'}</span></div><div class="bar"><i style="width:${p*100}%"></i></div></button>`; }).join('')}</section>
-  <section class="card stack"><h2>Hábitos de hoje</h2>${habs.length ? habs.map(habitoHoje).join('') : `<p class="mut">${h < INI ? 'Os hábitos aparecem aqui a partir de 1º de janeiro.' : 'Nenhum hábito ativo hoje. Crie uma meta do tipo Hábito.'}</p>`}</section>`;
+  <section class="card stack"><h2>Hábitos de hoje</h2>${habs.length ? habs.map(habitoHoje).join('') : `<p class="mut">${h < INI ? 'Os hábitos aparecem aqui a partir de 1º de janeiro.' : 'Nenhum hábito ativo hoje. Crie uma meta do tipo Hábito.'}</p>`}</section></div></div>`;
 }
 const opc = (lista, v) => lista.map(([k,n]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${esc(n)}</option>`).join('');
 function telaMetas() {
@@ -327,7 +506,7 @@ function telaMetas() {
   <div class="row"><label>Período<select data-f="per">${opc(pers,fPer)}</select></label>
   <label>Situação<select data-f="st">${opc([['','Todas'],['problema','Atrasadas ou fora do ritmo'],...Object.entries(ST)],fSt)}</select></label>
   <label>Tipo<select data-f="tipo">${opc([['','Todos'],...Object.entries(TIPOS)],fTipo)}</select></label></div>
-  ${l.length ? l.map(cartao).join('') : `<div class="card"><p>${S.metas.length ? 'Nenhuma meta com esses filtros.' : 'Ainda não há metas. Toque em Nova meta. Exemplos: ler 12 livros no ano, ou treinar 3 vezes por semana.'}</p></div>`}
+  ${l.length ? `<div class="cards">${l.map(cartao).join('')}</div>` : `<div class="card"><p>${S.metas.length ? 'Nenhuma meta com esses filtros.' : 'Ainda não há metas. Toque em Nova meta. Exemplos: ler 12 livros no ano, ou treinar 3 vezes por semana.'}</p></div>`}
   ${!fPer && !fSt && l.length ? '<p class="mut">As partes de metas divididas aparecem dentro da meta principal ou pelos filtros.</p>' : ''}`;
 }
 function telaRevisao() {
@@ -345,7 +524,10 @@ function telaRevisao() {
 }
 function telaAjustes() {
   let ruim = false; try { ruim = !!localStorage.getItem(BAD); } catch (e) {}
-  return `<section class="card stack"><h2>Backup</h2>
+  return `${blocoSync()}
+  <section class="card stack"><h2>Neste aparelho</h2>
+    ${innerWidth < 900 ? `<button data-act="modo">${completa() ? 'Voltar à versão só de registro' : 'Abrir versão completa neste celular'}</button>` : '<p class="mut">Versão completa. No celular, o app mostra só a tela de registro.</p>'}</section>
+  <section class="card stack"><h2>Backup</h2>
     <p class="mut">Os dados ficam só neste navegador. Exporte com frequência e guarde o arquivo em Arquivos ou no iCloud.</p>
     <p>Último backup: <b>${S.config.ultimoBackup ? br(S.config.ultimoBackup) : 'nenhum'}</b></p>
     <button class="p" data-act="exportar">Exportar backup</button>
@@ -355,16 +537,31 @@ function telaAjustes() {
       <label>Cole aqui um backup para importar<textarea id="colar" rows="4"></textarea></label>
       <button data-act="importarTexto">Importar texto</button></div></details>
     ${ruim ? '<button data-act="exportarRuim">Copiar dados corrompidos</button>' : ''}</section>
-  <section class="card stack"><h2>Áreas</h2>${S.areas.map(a => `<div class="li"><span class="row"><span class="sw" style="--c:${a.cor}"></span>${esc(a.nome)}</span><button data-act="editArea" data-id="${a.id}">Editar</button></div>`).join('')}
+  <section class="card stack so-pc"><h2>Áreas</h2>${S.areas.map(a => `<div class="li"><span class="row"><span class="sw" style="--c:${a.cor}"></span>${esc(a.nome)}</span><button data-act="editArea" data-id="${a.id}">Editar</button></div>`).join('')}
     <button data-act="editArea" data-id="">Nova área</button></section>
   <section class="card stack"><h2>Tema</h2><label>Aparência<select data-f="tema">${opc([['auto','Seguir o aparelho'],['claro','Claro'],['escuro','Escuro']],S.config.tema)}</select></label></section>`;
 }
+const PREF = 'metas2027-tela';
+const completa = () => { try { return localStorage.getItem(PREF) === 'completa'; } catch (e) { return false; } };
+const movel = () => innerWidth < 900 && !completa();
+function telaRegistrar() {
+  const h = hoje();
+  const habs = S.metas.filter(m => m.tipo === 'habito' && !filhas(m).length && !m.encerrada && inicio(m) <= h && m.prazo >= h);
+  const outras = S.metas.filter(m => m.tipo !== 'habito' && !filhas(m).length && !m.encerrada && prog(m) < 1 && inicio(m) <= h).sort((a,b) => a.prazo.localeCompare(b.prazo));
+  return `${S.metas.length ? '' : '<div class="card"><p>Crie suas metas no computador. Depois conecte a sincronização em Ajustes, nos dois aparelhos, para elas aparecerem aqui.</p></div>'}
+  <section class="card stack"><h2>Hábitos de hoje</h2>${habs.length ? habs.map(habitoHoje).join('') : `<p class="mut">${h < INI ? 'Os hábitos aparecem a partir de 1º de janeiro.' : 'Nenhum hábito ativo hoje.'}</p>`}</section>
+  <h2>Registrar em uma meta</h2>${outras.length ? outras.map(cartao).join('') : `<p class="mut">${h < INI ? 'As metas abrem para registro a partir de 1º de janeiro.' : 'Nenhuma meta aberta para registro.'}</p>`}`;
+}
 function render() {
   tema();
-  $('nav').innerHTML = [['inicio','Início'],['metas','Metas'],['revisao','Revisão'],['ajustes','Ajustes']].map(([k,n]) => `<button data-act="aba" data-v="${k}"${aba === k ? ' aria-current="page"' : ''}>${n}</button>`).join('');
+  const cel = movel();
+  document.documentElement.classList.toggle('movel', cel);
+  if (cel && !['registrar','ajustes'].includes(aba)) aba = 'registrar';
+  if (!cel && aba === 'registrar') aba = 'inicio';
+  $('nav').innerHTML = (cel ? '' : '<span class="marca">Metas 2027</span>') + (cel ? [['registrar','Registrar'],['ajustes','Ajustes']] : [['inicio','Início'],['metas','Metas'],['revisao','Revisão'],['ajustes','Ajustes']]).map(([k,n]) => `<button data-act="aba" data-v="${k}"${aba === k ? ' aria-current="page"' : ''}>${n}</button>`).join('');
   const tabs = $('.tabs'), x = tabs ? tabs.scrollLeft : 0;
   $('#tela').innerHTML = (problema ? `<div class="note" role="alert"><span>${esc(problema)}</span></div>` : '') +
-    {inicio:telaInicio, metas:telaMetas, revisao:telaRevisao, ajustes:telaAjustes}[aba]();
+    {registrar:telaRegistrar, inicio:telaInicio, metas:telaMetas, revisao:telaRevisao, ajustes:telaAjustes}[aba]();
   if ($('.tabs')) $('.tabs').scrollLeft = x;
 }
 
@@ -408,7 +605,7 @@ function detalhe() {
     <div class="cal">${cel}</div><p class="mut">${h < ini ? `As marcações abrem em ${br(ini)}.` : 'Toque em um dia para marcar ou desmarcar.'}</p></section>`;
   }
   const prox = m.periodo === 'ano' ? 'trimestres' : m.periodo === 'tri' ? 'meses' : null;
-  const partes = fs.length ? `<section class="stack"><h3>Partes</h3>${fs.map(cartao).join('')}</section>` : prox ? `<button data-act="dividir">Dividir em ${prox}</button>` : '';
+  const partes = fs.length ? `<section class="stack"><h3>Partes</h3>${fs.map(cartao).join('')}</section>` : prox ? `<button class="so-pc" data-act="dividir">Dividir em ${prox}</button>` : '';
   abrirSheet(`${topo(m.titulo)}
   ${capa ? `<img class="capa" src="${capa.img}" alt="Capa da meta">` : ''}
   <section class="card stack" style="${estilo(a.cor)};background:var(--c);color:var(--t)"><div class="row" style="justify-content:space-between"><span>${esc(a.nome)}, ${nomePer(m.periodo,m.idx)}</span><span class="pct">${pct(p)}</span></div><div>${ST[st]}. Prazo: ${br(m.prazo)}.</div></section>
@@ -422,9 +619,9 @@ function detalhe() {
     ${linha.length ? '' : '<p class="mut">Adicione fotos ao longo do ano para ver a evolução.</p>'}
     <label>Legenda da próxima foto<input id="legenda" maxlength="120"></label>
     <label>Adicionar foto de progresso<input type="file" accept="image/*" data-foto="prog"></label></section>
-  <section class="card stack"><h3>Foto de capa</h3><label>${capa ? 'Trocar a capa' : 'Escolher uma capa'}<input type="file" accept="image/*" data-foto="capa"></label>${capa ? `<button class="d" data-act="delFoto" data-id="${capa.id}">Remover capa</button>` : ''}</section>
+  <section class="card stack so-pc"><h3>Foto de capa</h3><label>${capa ? 'Trocar a capa' : 'Escolher uma capa'}<input type="file" accept="image/*" data-foto="capa"></label>${capa ? `<button class="d" data-act="delFoto" data-id="${capa.id}">Remover capa</button>` : ''}</section>
   <label>Notas<textarea id="notas" rows="4">${esc(m.notas)}</textarea></label>
-  <div class="row"><button data-act="editar">Editar meta</button><button class="d" data-act="excluir">Excluir meta</button></div>`);
+  <div class="row so-pc"><button data-act="editar">Editar meta</button><button class="d" data-act="excluir">Excluir meta</button></div>`);
   sheet.scrollTop = rolagem;
 }
 function abrir(id) {
@@ -508,7 +705,7 @@ async function importar(txt) {
     try { await gravarFotos(nf, [], true); }
     catch (e) { return aviso('Não consegui gravar as fotos. Nada foi alterado.'); }
   }
-  S = novo; problema = ''; salvar(); render(); aviso('Backup importado.');
+  novo.sync = S.sync; S = novo; problema = ''; salvar(); render(); aviso('Backup importado.');
 }
 
 /* ---------- ações ---------- */
@@ -522,6 +719,9 @@ function alternarDia(id, d) {
 const fechar = () => { aberto = null; sheet.close(); render(); };
 sheet.addEventListener('close', () => { if (!sheet.open) aberto = null; });
 const acoes = {
+  modo: () => { try { localStorage.setItem(PREF, completa() ? 'registro' : 'completa'); } catch (e) {} aba = completa() ? 'inicio' : 'registrar'; render(); scrollTo(0,0); },
+  sincronizar: () => sincronizar(true),
+  desconectar: async () => { if (!await confirmar('Desconectar este aparelho? Os dados continuam aqui e no GitHub.', 'Desconectar')) return; try { localStorage.removeItem(CHAVE_SYNC); } catch (e) {} estadoSync = ''; render(); },
   aba: b => { aba = b.dataset.v; if (sheet.open) fechar(); render(); scrollTo(0,0); },
   tema: () => { S.config.tema = $('#btTema').textContent === 'Tema claro' ? 'claro' : 'escuro'; salvar(); render(); },
   nova: () => { aberto = null; formMeta(null); },
@@ -533,7 +733,7 @@ const acoes = {
   dia: b => alternarDia(b.dataset.id, b.dataset.dia),
   cal: b => { mesCal += +b.dataset.v; detalhe(); },
   feito: () => { const m = meta(aberto); m.feito = !m.feito; mudou(); },
-  encerrar: async () => { const m = meta(aberto); if (!m.encerrada && !await confirmar('Encerrar como não cumprida? O percentual alcançado continua na média.', 'Encerrar')) return; m.encerrada = !m.encerrada; mudou(); },
+  encerrar: async () => { let m = meta(aberto); const id = aberto; if (!m.encerrada && !await confirmar('Encerrar como não cumprida? O percentual alcançado continua na média.', 'Encerrar')) return; m = meta(id); if (!m) return; m.encerrada = !m.encerrada; mudou(); },
   delSub: async b => { if (!await confirmar('Excluir esta subtarefa?')) return; const m = meta(aberto); m.subs = m.subs.filter(s => s.id !== b.dataset.id); mudou(); },
   delLanc: async b => { if (!await confirmar('Excluir este registro?')) return; S.lanc = S.lanc.filter(l => l.id !== b.dataset.id); mudou(); },
   editLanc: b => { const l = S.lanc.find(x => x.id === b.dataset.id), m = meta(l.metaId);
@@ -552,7 +752,7 @@ const acoes = {
   editArea: b => { aberto = null; formArea(b.dataset.id); },
   delArea: b => {
     const a = S.areas.find(x => x.id === b.dataset.id), n = S.metas.filter(m => m.areaId === a.id).length;
-    if (!n) return confirmar(`Excluir a área "${a.nome}"?`).then(ok => { if (!ok) return; S.areas = S.areas.filter(x => x !== a); if (fArea === a.id) fArea = ''; salvar(); fechar(); });
+    if (!n) return confirmar(`Excluir a área "${a.nome}"?`).then(ok => { if (!ok) return; S.areas = S.areas.filter(x => x.id !== a.id); if (fArea === a.id) fArea = ''; salvar(); fechar(); });
     abrirSheet(`${topo('Excluir área')}<form class="stack" data-form="delArea" data-id="${a.id}"><p>${n === 1 ? 'Há 1 meta' : `Há ${n} metas`} em ${esc(a.nome)}. Para onde mover?</p><label>Nova área<select name="destino">${opc(S.areas.filter(x => x !== a).map(x => [x.id,x.nome]))}</select></label><button class="p">Mover e excluir área</button></form>`);
   },
   revisar: b => { const id = b.dataset.id, t = $('#ref-'+id).value.slice(0,2000);
@@ -566,6 +766,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f)), tipo = f.dataset.form;
+  if (tipo === 'sync') return conectar(v);
   if (tipo === 'meta') {
     const m = editando ? meta(editando) : null;
     const t = v.tipo || m.tipo, per = v.periodo || m.periodo;
@@ -635,12 +836,15 @@ document.addEventListener('change', async e => {
   if (t.id === 'arq' && t.files[0]) { const f = t.files[0]; t.value = ''; try { importar(await f.text()); } catch (x) { aviso('Não consegui ler o arquivo.'); } }
 });
 document.addEventListener('input', e => { if (e.target.id === 'notas' && meta(aberto)) { meta(aberto).notas = e.target.value; salvar(); } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !sheet.open && !document.activeElement?.matches('textarea,input')) render(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (suja) sincronizar(); return; } if (S && !sheet.open && !document.activeElement?.matches('textarea,input')) render(); sincronizar(); });
 
 S = carregar();
-if (!problema) salvar();
+fotografar();
+if (!problema) salvar(true);
 render();
-abrirFotos().then(() => { render(); if (!idb) aviso('As fotos não estão disponíveis neste navegador.'); });
+abrirFotos().then(() => { render(); if (!idb) aviso('As fotos não estão disponíveis neste navegador.'); sincronizar(); });
+matchMedia('(min-width: 900px)').addEventListener('change', () => render());
+addEventListener('online', () => sincronizar());
 })();
 </script>
 
