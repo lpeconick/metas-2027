@@ -117,14 +117,23 @@ summary{cursor:pointer;padding:6px 0}
 .cal .pontos{display:flex;gap:2px;justify-content:center;height:6px}.pontos i{width:6px;height:6px;border-radius:50%}
 .cal button.hoje{border-width:3px;border-color:var(--prim)}
 @media (max-width:899px){nav{gap:2px}nav button{font-size:.72rem;padding:4px 0;min-width:0}}
+#engrenagem{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));z-index:6;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%}
+@media (min-width:900px) and (max-width:1099px){.marca{display:none!important}}
+.wrap header{min-height:44px;padding-right:56px}
+nav button[aria-current=page]{background:var(--c,var(--prim));color:var(--on)}
+nav button[aria-current=page][style]{color:#2b2650}
+.secoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.secoes button{text-align:left;padding:14px 16px;min-height:72px}
+.secoes b{display:block;font:800 1.1rem var(--fd)}.secoes small{font-weight:500}
+.voltar{justify-self:start}
 .marca{display:none}
 /* computador */
 @media (min-width:900px){
- .wrap{max-width:1180px;margin:0 auto 0 220px;padding-block:28px 48px;padding-left:32px;padding-right:32px}
- nav{top:0;right:auto;bottom:0;width:220px;display:flex;flex-direction:column;border:0;border-right:1px solid var(--line);padding:28px 16px;gap:8px}
- nav button{font-size:1rem;text-align:left;padding:10px 16px}
- .marca{display:block;font:800 1.4rem var(--fd);padding:0 16px 20px}
- header h1{visibility:hidden}
+ .wrap{max-width:1180px;padding-block:88px 48px;padding-left:32px;padding-right:32px}
+ header{display:none}
+ nav{top:0;bottom:auto;display:flex;justify-content:center;align-items:center;gap:6px;border:0;border-bottom:1px solid var(--line);padding:10px 72px}
+ nav button{font-size:1rem;padding:8px 18px}
+ .marca{display:block;font:800 1.25rem var(--fd);margin-right:auto;position:absolute;left:24px}
  dialog{margin:auto;border-radius:24px;width:min(92%,720px);max-height:88dvh;box-shadow:0 24px 80px rgba(30,20,70,.35)}
  #toast{left:auto;right:24px;bottom:24px;max-width:420px}
  .grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
@@ -140,7 +149,8 @@ summary{cursor:pointer;padding:6px 0}
 <body>
 
 <div class="wrap">
-  <header><h1>Metas 2027</h1><button id="btTema" data-act="tema">Tema</button></header>
+  <header><h1>Metas 2027</h1></header>
+  <button id="engrenagem" data-act="aba" data-v="ajustes" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <main id="tela" class="stack"></main>
 </div>
 <nav aria-label="Principal"></nav>
@@ -180,15 +190,15 @@ function limites(per, i) {
 const nomePer = (per, i) => per === 'mes' ? MESES[i-1] : per === 'tri' ? i + 'º trimestre' : 'ano de 2027';
 
 /* ---------- dados ---------- */
-const padrao = () => ({ v:4, eventos:[], concursos:[], cofres:[], aportes:[], desejos:[], precos:[], marcas:[], corridas:[], passos:[], exercicios:[], treinos:[], sessoes:[], livros:[], leituras:[], diasLeitura:[],
-  areas: ['Saúde','Estudo','Financeiro','Hobbies','Relacionamentos'].map((nome,i) => ({id:'a'+(i+1), nome, cor:CORES[i]})),
+const padrao = () => ({ v:5, eventos:[], concursos:[], cofres:[], aportes:[], desejos:[], precos:[], marcas:[], corridas:[], passos:[], exercicios:[], treinos:[], sessoes:[], livros:[], leituras:[], diasLeitura:[],
+  areas: ['Saúde','Estudo','Financeiro','Hobbies','Pessoal'].map((nome,i) => ({id:'a'+(i+1), nome, cor:CORES[i]})),
   metas:[], lanc:[], revisoes:[], sync:{u:{},del:{}}, config:{tema:'auto', ultimoBackup:null, criadoEm:hoje()} });
 const okId = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v);
 const okData = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const obj = v => v && typeof v === 'object';
 function sanear(d) {
   if (!obj(d) || !Array.isArray(d.areas) || !Array.isArray(d.metas) || !Array.isArray(d.lanc)) throw new Error('formato');
-  const areas = d.areas.filter(a => obj(a) && okId(a.id)).map(a => ({id:a.id, nome:String(a.nome||'Área').slice(0,40), cor:/^#[0-9a-f]{6}$/i.test(a.cor) ? pastel(a.cor) : CORES[0]}));
+  const areas = d.areas.filter(a => obj(a) && okId(a.id)).map(a => ({id:a.id, nome:a.id === 'a5' && a.nome === 'Relacionamentos' ? 'Pessoal' : String(a.nome||'Área').slice(0,40), cor:/^#[0-9a-f]{6}$/i.test(a.cor) ? pastel(a.cor) : CORES[0]}));
   if (!areas.length) areas.push(...padrao().areas);
   const metas = d.metas.filter(m => obj(m) && okId(m.id) && TIPOS[m.tipo] && ['ano','tri','mes'].includes(m.periodo)).map(m => {
     const max = m.periodo === 'mes' ? 12 : m.periodo === 'tri' ? 4 : 0;
@@ -203,7 +213,7 @@ function sanear(d) {
   const ids = new Set(metas.map(m => m.id));
   metas.forEach(m => { if (m.paiId && (!ids.has(m.paiId) || m.paiId === m.id || m.periodo === 'ano')) m.paiId = null; });
   const c = obj(d.config) ? d.config : {};
-  return { v:4, ...sanear3(d), areas, metas, sync: limparSync(d.sync), ...sanearEx(d),
+  return { v:5, ...sanear3(d), areas, metas, sync: limparSync(d.sync), ...sanearEx(d),
     lanc: d.lanc.filter(l => obj(l) && okId(l.id) && ids.has(l.metaId) && okData(l.data) && Number.isFinite(+l.valor)).map(l => ({id:l.id, metaId:l.metaId, data:l.data, valor:+l.valor})),
     revisoes: (Array.isArray(d.revisoes) ? d.revisoes : []).filter(r => obj(r) && /^[mt]-\d{1,2}$/.test(r.id)).map(r => ({id:r.id, reflexao:String(r.reflexao||''), data:okData(r.data)?r.data:hoje()})),
     config:{ tema:['auto','claro','escuro'].includes(c.tema)?c.tema:'auto', ultimoBackup:okData(c.ultimoBackup)?c.ultimoBackup:null, criadoEm:okData(c.criadoEm)?c.criadoEm:hoje() } };
@@ -252,7 +262,7 @@ const apagada = (s,k) => (s.del[k] || 0) > (s.u[k] || 0);
 function mesclar(a, b) {
   const sync = { u:{...a.sync.u}, del:{...a.sync.del} };
   for (const t of ['u','del']) for (const [k,v] of Object.entries(b.sync[t])) sync[t][k] = Math.max(v, sync[t][k] || 0);
-  const out = { v:4, sync, config:{...a.config, criadoEm: a.config.criadoEm < b.config.criadoEm ? a.config.criadoEm : b.config.criadoEm} };
+  const out = { v:5, sync, config:{...a.config, criadoEm: a.config.criadoEm < b.config.criadoEm ? a.config.criadoEm : b.config.criadoEm} };
   for (const c of COLS) {
     const mapa = new Map(a[c].map(r => [r.id, r]));
     for (const r of b[c]) {
@@ -297,7 +307,7 @@ async function sincronizar(manual) {
       if (arq) {
         const txt = arq.content ? deB64(arq.content) : await gh(c, '/contents/dados.json', {}, true);
         const j = JSON.parse(txt);
-        if (j.v > 4) throw Object.assign(new Error('versao'), {status:'versao'});
+        if (j.v > 5) throw Object.assign(new Error('versao'), {status:'versao'});
         remoto = sanear(j);
       }
       if (dialogoAberto()) { agendar(5000); return mostrar(''); }
@@ -461,7 +471,6 @@ function tema() {
   const r = document.documentElement, v = S.config.tema === 'claro' ? 'light' : S.config.tema === 'escuro' ? 'dark' : temaInicial;
   if (v) r.setAttribute('data-theme', v); else r.removeAttribute('data-theme');
   const escuro = v ? v === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  $('#btTema').textContent = escuro ? 'Tema claro' : 'Tema escuro';
 }
 function cartao(m) {
   const a = S.areas.find(x => x.id === m.areaId), p = prog(m), capa = fotos.find(f => f.metaId === m.id && f.capa);
@@ -507,7 +516,7 @@ function telaInicio() {
   <div class="stat s2"><b>${r.filter(m => prog(m) >= 1).length}</b><span>concluídas no ano</span></div>${dias}</div>
   </div><div class="col"><section class="card stack"><h2>Áreas</h2>${S.areas.map(a => { const l = r.filter(m => m.areaId === a.id), p = media(l);
     return `<button class="area-row" style="--c:${a.cor}" data-act="irArea" data-id="${a.id}"><div><span>${esc(a.nome)}</span><span>${l.length ? pct(p) : 'sem metas'}</span></div><div class="bar"><i style="width:${p*100}%"></i></div></button>`; }).join('')}</section>
-  ${resumoInicio()}<section class="card stack"><h2>Hábitos de hoje</h2>${habs.length ? habs.map(habitoHoje).join('') : `<p class="mut">${h < INI ? 'Os hábitos aparecem aqui a partir de 1º de janeiro.' : 'Nenhum hábito ativo hoje. Crie uma meta do tipo Hábito.'}</p>`}</section></div></div>`;
+  <button data-act="aba" data-v="revisao">Revisão do mês e do trimestre</button>${resumoInicio()}<section class="card stack"><h2>Hábitos de hoje</h2>${habs.length ? habs.map(habitoHoje).join('') : `<p class="mut">${h < INI ? 'Os hábitos aparecem aqui a partir de 1º de janeiro.' : 'Nenhum hábito ativo hoje. Crie uma meta do tipo Hábito.'}</p>`}</section></div></div>`;
 }
 const opc = (lista, v) => lista.map(([k,n]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${esc(n)}</option>`).join('');
 function telaMetas() {
@@ -519,20 +528,38 @@ function telaMetas() {
   l.sort((a,b) => a.prazo.localeCompare(b.prazo) || a.titulo.localeCompare(b.titulo));
   const pers = [['','Qualquer período'],['ano','Anuais'],['tri','Trimestrais'],['mes','Mensais'],
     ...[1,2,3,4].map(i => ['tri-'+i, i+'º trimestre']), ...MESES.map((n,i) => ['mes-'+(i+1), n])];
-  return `<div class="tabs" role="group" aria-label="Áreas"><button aria-pressed="${!fArea}" data-act="area" data-id="">Todas</button>
-    ${S.areas.map(a => `<button style="${estilo(a.cor)}" aria-pressed="${fArea === a.id}" data-act="area" data-id="${a.id}">${esc(a.nome)}</button>`).join('')}</div>
-  <button class="p" data-act="nova">Nova meta</button>
-  <div class="row"><label>Período<select data-f="per">${opc(pers,fPer)}</select></label>
+  return `<button class="p so-pc" data-act="nova">Nova meta</button>
+  <details class="card" ${fPer || fSt || fTipo ? 'open' : ''}><summary><b>Filtrar metas</b></summary><div class="row" style="margin-top:8px"><label>Período<select data-f="per">${opc(pers,fPer)}</select></label>
   <label>Situação<select data-f="st">${opc([['','Todas'],['problema','Atrasadas ou fora do ritmo'],...Object.entries(ST)],fSt)}</select></label>
-  <label>Tipo<select data-f="tipo">${opc([['','Todos'],...Object.entries(TIPOS)],fTipo)}</select></label></div>
-  ${l.length ? `<div class="cards">${l.map(cartao).join('')}</div>` : `<div class="card"><p>${S.metas.length ? 'Nenhuma meta com esses filtros.' : 'Ainda não há metas. Toque em Nova meta. Exemplos: ler 12 livros no ano, ou treinar 3 vezes por semana.'}</p></div>`}
+  <label>Tipo<select data-f="tipo">${opc([['','Todos'],...Object.entries(TIPOS)],fTipo)}</select></label></div></details>
+  ${l.length ? `<div class="cards">${l.map(cartao).join('')}</div>` : `<div class="card"><p>${S.metas.length ? 'Nenhuma meta com esses filtros.' : movel() ? 'Ainda não há metas aqui. Crie no computador.' : 'Ainda não há metas. Toque em Nova meta. Exemplos: ler 12 livros no ano, ou treinar 3 vezes por semana.'}</p></div>`}
   ${!fPer && !fSt && l.length ? '<p class="mut">As partes de metas divididas aparecem dentro da meta principal ou pelos filtros.</p>' : ''}`;
+}
+function secoesDe(id) {
+  const l = [], add = (host, act, v, nome, info) => { if (hospede(host) === id) l.push(`<button data-act="${act}" data-v="${v}"><b>${nome}</b><small>${info}</small></button>`); };
+  add('a1','irEx','corrida','Corrida', 'RP ' + tempo(rp()));
+  add('a1','irEx','musculacao','Musculação', `${S.treinos.length} ${S.treinos.length === 1 ? 'treino' : 'treinos'}`);
+  add('a1','irEx','passos','Passos', `${num(passosDe(hoje()) || 0)} hoje`);
+  add('a2','irDatas','concursos','Concursos', principal() && faltam(principal().d.data) >= 0 ? 'Prova ' + quando(faltam(principal().d.data)) : `${S.concursos.length} cadastrados`);
+  add('a3','irFin','poupanca','Poupança', 'Guardar dinheiro');
+  add('a3','irFin','compra','Compras', 'Juntar para comprar');
+  add('a3','irFin','desejos','Lista de desejos', 'Acompanhar preços');
+  add('a4','irLeitura','','Leitura', `${S.livros.filter(x => paginaDe(x.id) < x.paginas).length} em andamento`);
+  return l.length ? `<div class="secoes">${l.join('')}</div>` : '';
+}
+function telaArea() {
+  const prox = S.eventos.filter(e => evArea(e) === fArea && faltam(proxima(e)) >= 0).sort((a,b) => proxima(a).localeCompare(proxima(b)));
+  return `<h2>${esc(nomeArea(fArea))}</h2>${secoesDe(fArea)}${lembretes(fArea)}
+  <div class="grade"><div class="col"><h3>Metas</h3>${telaMetas()}</div>
+  <div class="col"><section class="card stack"><h3>Datas importantes</h3><button class="p" data-act="editEvento" data-id="">Adicionar data</button>
+    ${prox.slice(0,5).map(linhaEvento).join('') || '<p class="mut">Nenhuma data cadastrada.</p>'}
+    <button data-act="verCalendario">Ver calendário</button></section></div></div>`;
 }
 function telaRevisao() {
   const l = periodosRevisao().filter(p => metasDoPeriodo(p).length || S.revisoes.some(r => r.id === p.id));
-  if (!l.length) return `<div class="card stack"><h2>Revisão</h2><p>A revisão de cada mês e trimestre aparece aqui quando o período termina e tem metas. A primeira abre em 1º de fevereiro.</p></div>`;
+  if (!l.length) return `${voltar()}<div class="card stack"><h2>Revisão</h2><p>A revisão de cada mês e trimestre aparece aqui quando o período termina e tem metas. A primeira abre em 1º de fevereiro.</p></div>`;
   const pend = new Set(pendentes().map(p => p.id));
-  return `<h2>Revisões</h2>${l.map(p => { const ms = metasDoPeriodo(p), r = S.revisoes.find(x => x.id === p.id);
+  return `${voltar()}<h2>Revisões</h2>${l.map(p => { const ms = metasDoPeriodo(p), r = S.revisoes.find(x => x.id === p.id);
     const abertas = ms.filter(m => status(m) === 'atrasada');
     const titulo = p.nome[0].toUpperCase() + p.nome.slice(1);
     return `<details class="card"${pend.has(p.id) && p.id === [...pend][0] ? ' open' : ''}><summary><b>${titulo}</b> ${r ? '(revisado)' : pend.has(p.id) ? '(pendente)' : ''}</summary><div class="stack" style="margin-top:12px">
@@ -543,7 +570,7 @@ function telaRevisao() {
 }
 function telaAjustes() {
   let ruim = false; try { ruim = !!localStorage.getItem(BAD); } catch (e) {}
-  return `${blocoSync()}
+  return `${movel() ? '' : voltar()}<h2>Ajustes</h2>${blocoSync()}
   <section class="card stack"><h2>Neste aparelho</h2>
     ${innerWidth < 900 ? `<button data-act="modo">${completa() ? 'Voltar à versão só de registro' : 'Abrir versão completa neste celular'}</button>` : '<p class="mut">Versão completa. No celular, o app mostra só a tela de registro.</p>'}</section>
   <section class="card stack"><h2>Backup</h2>
@@ -575,14 +602,18 @@ function render() {
   tema();
   const cel = movel();
   document.documentElement.classList.toggle('movel', cel);
-  if (cel && !['registrar','exercicio','leitura','datas','financas','ajustes'].includes(aba)) aba = 'registrar';
+  if (cel && ['inicio','revisao','metas'].includes(aba)) aba = 'registrar';
   if (!cel && aba === 'registrar') aba = 'inicio';
-  $('nav').innerHTML = (cel ? '' : '<span class="marca">Metas 2027</span>') + (cel ? [['registrar','Registrar'],['exercicio','Exercício'],['leitura','Leitura'],['datas','Datas'],['financas','Finanças'],['ajustes','Ajustes']] : [['inicio','Início'],['metas','Metas'],['exercicio','Exercício'],['leitura','Leitura'],['datas','Datas'],['financas','Finanças'],['revisao','Revisão'],['ajustes','Ajustes']]).map(([k,n]) => `<button data-act="aba" data-v="${k}"${aba === k ? ' aria-current="page"' : ''}>${n}</button>`).join('');
+  const casa = cel ? ['registrar','Registrar'] : ['inicio','Início'];
+  const dentro = {exercicio:hospede('a1'), concursos:hospede('a2'), financas:hospede('a3'), leitura:hospede('a4'), datas:fArea, area:fArea}[aba];
+  $('nav').innerHTML = (cel ? '' : '<span class="marca">Metas 2027</span>') + `<button data-act="aba" data-v="${casa[0]}"${aba === casa[0] ? ' aria-current="page"' : ''}>${casa[1]}</button>` +
+    S.areas.map(a => `<button data-act="irArea" data-id="${a.id}"${dentro === a.id ? ` aria-current="page" style="--c:${a.cor}"` : ''}>${esc(a.nome)}</button>`).join('');
+  if (aba === 'area' && !S.areas.some(a => a.id === fArea)) fArea = S.areas[0].id;
   const tabs = $('.tabs'), x = tabs ? tabs.scrollLeft : 0;
   const digitado = [...document.querySelectorAll('#tela input[id]:not([type=file])')].filter(i => i.value !== i.defaultValue).map(i => [i.id, i.value]);
   $('#tela').innerHTML = (problema ? `<div class="note" role="alert"><span>${esc(problema)}</span></div>` : '') +
-    {datas:telaDatas, financas:telaFinancas, exercicio:telaExercicio, leitura:telaLeitura, registrar:telaRegistrar, inicio:telaInicio, metas:telaMetas, revisao:telaRevisao, ajustes:telaAjustes}[aba]();
-  const corTela = aba === 'metas' ? corArea(fArea) : aba === 'exercicio' ? corS() : aba === 'leitura' ? corH() : aba === 'datas' ? (subDatas === 'concursos' ? corE() : CORES[7]) : aba === 'financas' ? corF() : null;
+    {metas:() => voltar() + '<h2>Metas</h2>' + telaMetas(), area:telaArea, concursos:telaConcursos, datas:telaDatas, financas:telaFinancas, exercicio:telaExercicio, leitura:telaLeitura, registrar:telaRegistrar, inicio:telaInicio, revisao:telaRevisao, ajustes:telaAjustes}[aba]();
+  const corTela = dentro ? corArea(dentro) : null;
   pintar($('#tela'), corTela);
   $('#tela').style.setProperty('--c-area', corTela || 'var(--prim)');
   digitado.forEach(([id,v]) => { const el = document.getElementById(id); if (el) el.value = v; });
@@ -750,7 +781,7 @@ const diasBatidos = () => new Set(S.passos.filter(p => p.n >= minPassos()).map(p
 
 let subEx = 'corrida', mesLer = 0;
 function telaExercicio() {
-  return `<div class="tabs" role="group" aria-label="Exercício">${[['corrida','Corrida'],['musculacao','Musculação'],['passos','Passos']].map(([k,n]) => `<button style="--c:var(--c-area)" aria-pressed="${subEx === k}" data-act="subEx" data-v="${k}">${n}</button>`).join('')}</div>
+  return `${voltar(hospede('a1'))}<h2>${{corrida:'Corrida', musculacao:'Musculação', passos:'Passos'}[subEx]}</h2>
   ${subEx === 'corrida' ? telaCorrida() : subEx === 'musculacao' ? telaMusculacao() : telaPassos()}`;
 }
 function telaCorrida() {
@@ -806,7 +837,7 @@ function telaLeitura() {
     <div class="bar"><i style="width:${Math.min(100,q*100)}%"></i></div><p class="mut">${l.autor ? esc(l.autor) + '. ' : ''}Página ${p} de ${l.paginas}.</p>
     ${p < l.paginas ? `<form class="row" data-form="pagina" data-id="${l.id}" novalidate><label>Parei na página<input name="pagina" id="pg-${l.id}" inputmode="numeric"></label><label>Data<input type="date" name="data" id="pd-${l.id}" max="${h}" value="${h}"></label><button class="p">Salvar</button></form>` : ''}
     <div class="row"><button data-act="verLivro" data-id="${l.id}">Histórico</button><button class="so-pc" data-act="editLivro" data-id="${l.id}">Editar</button></div></section>`; };
-  return `<div class="grade"><div class="col"><section class="card stack"><h2>Leitura diária</h2>
+  return `${voltar(hospede('a4'))}<div class="grade"><div class="col"><section class="card stack"><h2>Leitura diária</h2>
     <button class="hab" style="--c:var(--c-area)" aria-pressed="${on}" data-act="diaLer" data-dia="${h}"><i></i><span>Li hoje<small class="mut">Sequência: ${sequencia(dias)} ${sequencia(dias) === 1 ? 'dia' : 'dias'}</small></span></button>
     <div class="row" style="justify-content:space-between"><button data-act="mesLer" data-v="-1">Anterior</button><b>${MESES[mes]} de ${ano}</b><button data-act="mesLer" data-v="1" ${mesLer >= 0 ? 'disabled' : ''}>Próximo</button></div>
     <div class="cal">${cel}</div></section></div>
@@ -981,12 +1012,14 @@ function principal() {
   return d ? {c, d} : null;
 }
 const datasConcursos = () => S.concursos.flatMap(c => c.datas.map(d => ({...d, concurso:c, titulo:`${c.nome}: ${d.rotulo}`})));
-function lembretes() {
+const hospede = id => S.areas.some(a => a.id === id) ? id : S.areas[0].id;
+const evArea = e => hospede(e.areaId);
+function lembretes(area) {
   const l = [
-    ...S.eventos.map(e => ({titulo:e.titulo, tipo:TIPOEV[e.tipo], cor:corEv(e.tipo), n:faltam(proxima(e)), aviso:e.aviso, hora:e.hora})),
-    ...datasConcursos().map(d => ({titulo:d.titulo, tipo:'Concurso', cor:corE(), n:faltam(d.data), aviso:d.aviso}))
+    ...S.eventos.filter(e => area ? evArea(e) === area : e.geral).map(e => ({titulo:e.titulo, tipo:TIPOEV[e.tipo], cor:corEv(e.tipo), n:faltam(proxima(e)), aviso:e.aviso, hora:e.hora})),
+    ...datasConcursos().filter(d => area ? area === hospede('a2') : d.geral).map(d => ({titulo:d.titulo, tipo:'Concurso', cor:corE(), n:faltam(d.data), aviso:d.aviso}))
   ].filter(x => x.n >= 0 && x.n <= x.aviso).sort((a,b) => a.n - b.n);
-  const p = principal(), n = p ? faltam(p.d.data) : -1;
+  const p = area ? null : principal(), n = p ? faltam(p.d.data) : -1;
   return `${n >= 0 ? `<button class="meta contagem" style="--c:${corE()}" data-act="irDatas" data-v="concursos"><span><h3>${n === 0 ? 'A prova é hoje!' : n === 1 ? 'Falta 1 dia' : `Faltam ${n} dias`}</h3><span>${esc(p.d.rotulo)} de ${esc(p.c.nome)}, ${br(p.d.data)}</span></span></button>` : ''}
   ${l.map(x => `<div class="note" style="background:color-mix(in srgb,${x.cor} var(--mix),var(--card))"><span><b>${esc(x.titulo)}</b><br>${x.tipo} ${quando(x.n)}${x.hora ? ' às ' + esc(x.hora) : ''}</span></div>`).join('')}`;
 }
@@ -994,22 +1027,24 @@ let subDatas = 'agenda', mesAg = 0, diaAg = '', subFin = 'poupanca';
 const sub = (lista, atual, act) => `<div class="tabs" role="group">${lista.map(([k,n]) => `<button style="--c:var(--c-area)" aria-pressed="${atual === k}" data-act="${act}" data-v="${k}">${n}</button>`).join('')}</div>`;
 function linhaEvento(e) {
   const d = proxima(e), n = faltam(d);
-  return `<div class="li"><span><b>${esc(e.titulo)}</b><br><small>${TIPOEV[e.tipo]}, ${br(d)}${e.hora ? ' às ' + esc(e.hora) : ''} (${quando(n)})</small></span><span class="row"><button data-act="icsEvento" data-id="${e.id}">Calendário</button><button data-act="editEvento" data-id="${e.id}">Editar</button><button class="d so-pc" data-act="delItem" data-col="eventos" data-id="${e.id}">Excluir</button></span></div>`;
+  return `<div class="li"><span><b>${esc(e.titulo)}</b><br><small>${TIPOEV[e.tipo]}${e.geral ? '' : ' (só nesta categoria)'}, ${br(d)}${e.hora ? ' às ' + esc(e.hora) : ''} (${quando(n)})</small></span><span class="row"><button data-act="icsEvento" data-id="${e.id}">Calendário</button><button data-act="editEvento" data-id="${e.id}">Editar</button><button class="d so-pc" data-act="delItem" data-col="eventos" data-id="${e.id}">Excluir</button></span></div>`;
 }
+const nomeArea = id => S.areas.find(a => a.id === id)?.nome || '';
+const voltar = id => `<button class="voltar" data-act="${id ? 'irArea' : 'aba'}" ${id ? `data-id="${id}"` : 'data-v="inicio"'}>Voltar para ${id ? esc(nomeArea(id)) : 'o início'}</button>`;
 function telaDatas() {
-  return sub([['agenda','Calendário'],['concursos','Concursos']], subDatas, 'subDatas') + (subDatas === 'concursos' ? telaConcursos() : telaAgenda());
+  return telaAgenda();
 }
 function telaAgenda() {
   const h = hoje(), b = new Date(+h.slice(0,4), +h.slice(5,7)-1+mesAg, 1), ano = b.getFullYear(), mes = b.getMonth(), nd = new Date(ano, mes+1, 0).getDate();
-  const conc = datasConcursos();
-  const doDia = d => [...S.eventos.filter(e => e.tipo === 'aniversario' ? naData(e,+d.slice(0,4)) === d : e.data === d), ...conc.filter(c => c.data === d).map(c => ({...c, tipo:'concurso'}))];
+  const conc = fArea === hospede('a2') ? datasConcursos() : [], meus = S.eventos.filter(e => evArea(e) === fArea);
+  const doDia = d => [...meus.filter(e => e.tipo === 'aniversario' ? naData(e,+d.slice(0,4)) === d : e.data === d), ...conc.filter(c => c.data === d).map(c => ({...c, tipo:'concurso'}))];
   let cel = 'DSTQQSS'.split('').map(x => `<b>${x}</b>`).join('') + '<span></span>'.repeat(b.getDay());
   for (let i = 1; i <= nd; i++) { const d = iso(new Date(ano, mes, i)), l = doDia(d);
     cel += `<button data-act="diaAg" data-dia="${d}" class="${d === h ? 'hoje' : ''}" aria-pressed="${d === diaAg}" aria-label="${br(d)}${l.length ? ', com datas' : ''}">${i}<span class="pontos">${l.slice(0,3).map(e => `<i style="background:${e.tipo === 'concurso' ? corE() : corEv(e.tipo)}"></i>`).join('')}</span></button>`; }
-  const prox = S.eventos.filter(e => faltam(proxima(e)) >= 0).sort((a,b) => proxima(a).localeCompare(proxima(b)));
-  const antigas = S.eventos.filter(e => faltam(proxima(e)) < 0).sort((a,b) => b.data.localeCompare(a.data));
+  const prox = meus.filter(e => faltam(proxima(e)) >= 0).sort((a,b) => proxima(a).localeCompare(proxima(b)));
+  const antigas = meus.filter(e => faltam(proxima(e)) < 0).sort((a,b) => b.data.localeCompare(a.data));
   const sel = diaAg ? doDia(diaAg) : [];
-  return `<div class="grade"><div class="col"><section class="card stack"><div class="row" style="justify-content:space-between"><button data-act="mesAg" data-v="-1">Anterior</button><b>${MESES[mes]} de ${ano}</b><button data-act="mesAg" data-v="1">Próximo</button></div><div class="cal">${cel}</div>
+  return `${voltar(fArea)}<h2>Calendário de ${esc(nomeArea(fArea))}</h2><div class="grade"><div class="col"><section class="card stack"><div class="row" style="justify-content:space-between"><button data-act="mesAg" data-v="-1">Anterior</button><b>${MESES[mes]} de ${ano}</b><button data-act="mesAg" data-v="1">Próximo</button></div><div class="cal">${cel}</div>
     ${diaAg ? `<h3>${br(diaAg)}</h3>${sel.map(e => e.tipo === 'concurso' ? `<p>${esc(e.titulo)}</p>` : linhaEvento(e)).join('') || '<p class="mut">Nada neste dia.</p>'}` : '<p class="mut">Toque em um dia para ver ou adicionar datas.</p>'}</section></div>
   <div class="col"><button class="p" data-act="editEvento" data-id="">Nova data${diaAg ? ' em ' + br(diaAg).slice(0,5) : ''}</button>
     <section class="card"><h3>Próximas</h3>${prox.map(linhaEvento).join('') || '<p class="mut">Cadastre aniversários, consultas, atividades e prazos.</p>'}</section>
@@ -1017,7 +1052,7 @@ function telaAgenda() {
 }
 function telaConcursos() {
   const p = principal();
-  return `<button class="p" data-act="editConcurso" data-id="">Novo concurso</button>
+  return `${voltar(hospede('a2'))}<h2>Concursos</h2><button class="p" data-act="editConcurso" data-id="">Novo concurso</button>
   <div class="cards">${S.concursos.map(c => `<section class="card stack"><h3>${esc(c.nome)}</h3>
     ${[...c.datas].sort((a,b) => a.data.localeCompare(b.data)).map(d => { const main = p?.d.id === d.id && p.c.id === c.id; return `<div class="bloco"><span><b>${esc(d.rotulo)}</b>${main ? ' (prova principal)' : ''}<br><small>${br(d.data)} (${quando(faltam(d.data))})</small></span>
       <div class="row"><button data-act="principal" data-id="${c.id}" data-d="${d.id}" aria-pressed="${!!main}">${main ? 'Tirar da contagem' : 'Usar na contagem'}</button><button data-act="icsData" data-id="${c.id}" data-d="${d.id}">Calendário</button><button class="d so-pc" data-act="delData" data-id="${c.id}" data-d="${d.id}">Excluir</button></div></div>`; }).join('') || '<p class="mut">Sem datas.</p>'}
@@ -1033,7 +1068,7 @@ function cartaoCofre(c) {
     <div class="row"><button data-act="editCofre" data-id="${c.id}">Editar</button>${c.tipo === 'compra' ? `<button data-act="comprado" data-id="${c.id}">${c.comprado ? 'Desmarcar compra' : 'Marcar como comprado'}</button>` : ''}<button class="d so-pc" data-act="delCofre" data-id="${c.id}">Excluir</button></div></section>`;
 }
 function telaFinancas() {
-  const topoF = sub([['poupanca','Poupança'],['compra','Compras'],['desejos','Lista de desejos']], subFin === 'poupanca' ? 'poupanca' : subFin, 'subFin');
+  const topoF = `${voltar(hospede('a3'))}<h2>${{poupanca:'Poupança', compra:'Compras', desejos:'Lista de desejos'}[subFin]}</h2>`;
   if (subFin === 'desejos') return `${topoF}<button class="p" data-act="editDesejo" data-id="">Novo desejo</button><div class="cards">${S.desejos.map(d => {
     const l = precosDe(d.id), a = l.at(-1)?.valor, ini = l[0]?.valor, dif = a - ini;
     return `<section class="card stack"><h3 style="overflow-wrap:anywhere">${esc(d.nome)}</h3>${l.length ? `<p><span class="grande">${reais(a)}</span></p><p class="mut">${l.length > 1 ? (dif === 0 ? 'Igual ao primeiro preço.' : `${dif > 0 ? 'Subiu' : 'Caiu'} ${reais(Math.abs(dif))} desde o primeiro preço. `) : ''}Menor preço visto: ${reais(Math.min(...l.map(x => x.valor)))}.</p>` : '<p class="mut">Sem preço ainda.</p>'}
@@ -1060,10 +1095,10 @@ function ics(titulo, data, hora, aviso, anual) {
 const campoValor = (nome, rotulo, v = '') => `<label>${rotulo}<input name="${nome}" inputmode="decimal" value="${v === '' ? '' : String(v).replace('.',',')}"></label>`;
 const form = (tipo, id, corpo) => `<form class="stack" data-form="${tipo}" data-id="${id}" novalidate>${corpo}<button class="p">Salvar</button></form>`;
 function folhaEvento(id) {
-  const e = S.eventos.find(x => x.id === id) || {tipo:'aniversario', titulo:'', data:diaAg || hoje(), hora:'', aviso:3};
+  const e = S.eventos.find(x => x.id === id) || {tipo:fArea === 'a5' ? 'aniversario' : fArea === 'a1' ? 'consulta' : 'atividade', areaId:fArea || S.areas[0].id, geral:true, titulo:'', data:diaAg || hoje(), hora:'', aviso:3};
   abrirSheet(`${topo(id ? 'Editar data' : 'Nova data')}${form('evento', id, `<label>Tipo<select name="tipo">${opc(Object.entries(TIPOEV), e.tipo)}</select></label><label>Nome<input name="titulo" maxlength="100" value="${esc(e.titulo)}" placeholder="Ex.: Aniversário da Ana"></label>
     <div class="row"><label>Data<input type="date" name="data" value="${e.data}"></label><label>Hora (opcional)<input type="time" name="hora" value="${esc(e.hora)}"></label></div>
-    <label>Avisar quantos dias antes<input name="aviso" inputmode="numeric" value="${e.aviso}"></label><p class="mut">Aniversários se repetem todo ano. Com 0, o aviso aparece só no dia.</p>`)}`, corEv(e.tipo));
+    <label>Avisar quantos dias antes<input name="aviso" inputmode="numeric" value="${e.aviso}"></label><p class="mut">Aniversários se repetem todo ano. Com 0, o aviso aparece só no dia.</p><label>Categoria<select name="areaId">${opc(S.areas.map(a => [a.id,a.nome]), evArea(e))}</select></label><label>Onde mostrar o lembrete<select name="geral">${opc([['1','Tela inicial e categoria'],['0','Só na categoria']], e.geral ? '1' : '0')}</select></label>`)}`, corArea(evArea(e)));
 }
 function folhaCofre(id, base) {
   const c = S.cofres.find(x => x.id === id) || base || {tipo:subFin === 'compra' ? 'compra' : 'poupanca', nome:'', alvo:'', prazo:''};
@@ -1078,7 +1113,7 @@ const forms3 = {
   evento(f, v) {
     const aviso = inteiro(v.aviso), titulo = v.titulo.trim();
     if (!titulo || !okData(v.data) || !(aviso >= 0 && aviso <= 365)) return aviso_('Preencha nome, data e dias de aviso (0 a 365).');
-    guardar('eventos', {id:f.dataset.id || uid(), tipo:v.tipo, titulo, data:v.data, hora:v.hora, aviso}); fim();
+    guardar('eventos', {id:f.dataset.id || uid(), areaId:v.areaId, geral:v.geral === '1', tipo:v.tipo, titulo, data:v.data, hora:v.hora, aviso}); fim();
   },
   concurso(f, v) {
     const nome = v.nome.trim(); if (!nome) return aviso_('Dê um nome ao concurso.');
@@ -1088,7 +1123,7 @@ const forms3 = {
   dataconc(f, v) {
     const c = S.concursos.find(x => x.id === f.dataset.id), aviso = inteiro(v.aviso);
     if (!c || !v.rotulo.trim() || !okData(v.data) || !(aviso >= 0 && aviso <= 365)) return aviso_('Preencha nome, data e dias de aviso.');
-    const d = {id:uid(), rotulo:v.rotulo.trim(), data:v.data, aviso};
+    const d = {id:uid(), rotulo:v.rotulo.trim(), data:v.data, aviso, geral:v.geral !== '0'};
     guardar('concursos', {...c, datas:[...c.datas, d]});
     if (v.main) guardar('marcas', {id:'principal', concursoId:c.id, dataId:d.id});
     fim();
@@ -1123,7 +1158,11 @@ const aviso_ = m => aviso(m);
 const apagarCom = async (msg, col, filho, chave, id) => { if (!await confirmar(msg)) return; S[col] = S[col].filter(x => x.id !== id); S[filho] = S[filho].filter(x => x[chave] !== id); mudou(); };
 const acoes3 = {
   subDatas: b => { subDatas = b.dataset.v; render(); },
-  irDatas: b => { aba = 'datas'; subDatas = b.dataset.v; render(); scrollTo(0,0); },
+  irDatas: () => { aba = 'concursos'; render(); scrollTo(0,0); },
+  irEx: b => { aba = 'exercicio'; subEx = b.dataset.v; render(); scrollTo(0,0); },
+  irFin: b => { aba = 'financas'; subFin = b.dataset.v; render(); scrollTo(0,0); },
+  irLeitura: () => { aba = 'leitura'; render(); scrollTo(0,0); },
+  verCalendario: () => { aba = 'datas'; diaAg = ''; mesAg = 0; render(); scrollTo(0,0); },
   subFin: b => { subFin = b.dataset.v; render(); },
   mesAg: b => { mesAg += +b.dataset.v; diaAg = ''; render(); },
   diaAg: b => { diaAg = diaAg === b.dataset.dia ? '' : b.dataset.dia; render(); },
@@ -1131,7 +1170,7 @@ const acoes3 = {
   icsEvento: b => { const e = S.eventos.find(x => x.id === b.dataset.id); ics(e.titulo, proxima(e), e.hora, e.aviso, e.tipo === 'aniversario'); },
   icsData: b => { const c = S.concursos.find(x => x.id === b.dataset.id), d = c.datas.find(x => x.id === b.dataset.d); ics(`${c.nome}: ${d.rotulo}`, d.data, '', d.aviso, false); },
   editConcurso: b => { const c = S.concursos.find(x => x.id === b.dataset.id); abrirSheet(`${topo(c ? 'Renomear concurso' : 'Novo concurso')}${form('concurso', b.dataset.id, `<label>Nome<input name="nome" maxlength="100" value="${esc(c?.nome)}"></label>`)}`, corE()); },
-  novaData: b => abrirSheet(`${topo('Adicionar data')}${form('dataconc', b.dataset.id, `<label>O que é<input name="rotulo" maxlength="60" placeholder="Ex.: Prova objetiva"></label><label>Data<input type="date" name="data"></label><label>Avisar quantos dias antes<input name="aviso" inputmode="numeric" value="7"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="main" style="width:22px">É a prova principal (contagem na tela inicial)</label>`)}`, corE()),
+  novaData: b => abrirSheet(`${topo('Adicionar data')}${form('dataconc', b.dataset.id, `<label>O que é<input name="rotulo" maxlength="60" placeholder="Ex.: Prova objetiva"></label><label>Data<input type="date" name="data"></label><label>Avisar quantos dias antes<input name="aviso" inputmode="numeric" value="7"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="main" style="width:22px">É a prova principal (contagem na tela inicial)</label><label>Onde mostrar o lembrete<select name="geral"><option value="1">Tela inicial e categoria</option><option value="0">Só na categoria</option></select></label>`)}`, corE()),
   principal: b => { const p = principal(); if (p?.d.id === b.dataset.d) S.marcas = S.marcas.filter(m => m.id !== 'principal'); else guardar('marcas', {id:'principal', concursoId:b.dataset.id, dataId:b.dataset.d}); mudou(); },
   delData: async b => { if (!await confirmar('Excluir esta data?')) return; const c = S.concursos.find(x => x.id === b.dataset.id); if (c) guardar('concursos', {...c, datas:c.datas.filter(d => d.id !== b.dataset.d)}); mudou(); },
   editCofre: b => folhaCofre(b.dataset.id),
@@ -1148,8 +1187,8 @@ function sanear3(d) {
   const lista = c => (Array.isArray(d[c]) ? d[c] : []).filter(r => obj(r) && okId(r.id));
   const av = v => Math.min(365, Math.max(0, Math.trunc(+v) || 0)), t = (v,n) => String(v || '').slice(0,n);
   return {
-    eventos: lista('eventos').filter(e => TIPOEV[e.tipo] && okData(e.data)).map(e => ({id:e.id, tipo:e.tipo, titulo:t(e.titulo,100), data:e.data, hora:/^\d\d:\d\d$/.test(e.hora) ? e.hora : '', aviso:av(e.aviso)})),
-    concursos: lista('concursos').map(c => ({id:c.id, nome:t(c.nome,100), datas:(Array.isArray(c.datas) ? c.datas : []).filter(x => obj(x) && okId(x.id) && okData(x.data)).map(x => ({id:x.id, rotulo:t(x.rotulo,60), data:x.data, aviso:av(x.aviso)}))})),
+    eventos: lista('eventos').filter(e => TIPOEV[e.tipo] && okData(e.data)).map(e => ({areaId:okId(e.areaId) ? e.areaId : {aniversario:'a5', consulta:'a1', atividade:'a5', prazo:'a2'}[e.tipo], geral:e.geral !== false, id:e.id, tipo:e.tipo, titulo:t(e.titulo,100), data:e.data, hora:/^\d\d:\d\d$/.test(e.hora) ? e.hora : '', aviso:av(e.aviso)})),
+    concursos: lista('concursos').map(c => ({id:c.id, nome:t(c.nome,100), datas:(Array.isArray(c.datas) ? c.datas : []).filter(x => obj(x) && okId(x.id) && okData(x.data)).map(x => ({id:x.id, rotulo:t(x.rotulo,60), data:x.data, aviso:av(x.aviso), geral:x.geral !== false}))})),
     cofres: lista('cofres').filter(c => c.alvo > 0).map(c => ({id:c.id, tipo:c.tipo === 'compra' ? 'compra' : 'poupanca', nome:t(c.nome,100), alvo:+c.alvo, prazo:okData(c.prazo) ? c.prazo : '', comprado:!!c.comprado})),
     aportes: lista('aportes').filter(a => okId(a.cofreId) && okData(a.data) && Number.isFinite(a.valor)).map(a => ({id:a.id, cofreId:a.cofreId, data:a.data, valor:a.valor})),
     desejos: lista('desejos').map(x => ({id:x.id, nome:t(x.nome,100)})),
@@ -1209,12 +1248,11 @@ const acoes = {
   sincronizar: () => sincronizar(true),
   desconectar: async () => { if (!await confirmar('Desconectar este aparelho? Os dados continuam aqui e no GitHub.', 'Desconectar')) return; try { localStorage.removeItem(CHAVE_SYNC); } catch (e) {} estadoSync = ''; render(); },
   aba: b => { aba = b.dataset.v; if (sheet.open) fechar(); render(); scrollTo(0,0); },
-  tema: () => { S.config.tema = $('#btTema').textContent === 'Tema claro' ? 'claro' : 'escuro'; salvar(); render(); },
   nova: () => { aberto = null; formMeta(null); },
   abrir: b => abrir(b.dataset.id),
   fechar, voltar: () => detalhe(),
   area: b => { fArea = b.dataset.id; render(); },
-  irArea: b => { fArea = b.dataset.id; fPer = fSt = fTipo = ''; aba = 'metas'; render(); scrollTo(0,0); },
+  irArea: b => { fArea = b.dataset.id; fPer = fSt = fTipo = diaAg = ''; if (sheet.open) fechar(); aba = 'area'; render(); scrollTo(0,0); },
   problemas: () => { fArea = fPer = fTipo = ''; fSt = 'problema'; aba = 'metas'; render(); scrollTo(0,0); },
   dia: b => alternarDia(b.dataset.id, b.dataset.dia),
   cal: b => { mesCal += +b.dataset.v; detalhe(); },
@@ -1310,7 +1348,6 @@ document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'fTipoM' || t.id === 'fPerM') return campos();
   if (t.name === 'ex') return previa();
-  if (t.name === 'tipo' && t.form?.dataset.form === 'evento') return pintar($('#sheetIn'), corEv(t.value));
   if (t.name === 'areaId') return pintar($('#sheetIn'), corArea(t.value));
   if (t.id === 'fCor') return pintar($('#sheetIn'), t.value);
   if (t.dataset.f) {
