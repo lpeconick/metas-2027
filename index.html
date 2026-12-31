@@ -190,7 +190,7 @@ function limites(per, i) {
 const nomePer = (per, i) => per === 'mes' ? MESES[i-1] : per === 'tri' ? i + 'º trimestre' : 'ano de 2027';
 
 /* ---------- dados ---------- */
-const padrao = () => ({ v:5, eventos:[], concursos:[], cofres:[], aportes:[], desejos:[], precos:[], marcas:[], corridas:[], passos:[], exercicios:[], treinos:[], sessoes:[], livros:[], leituras:[], diasLeitura:[],
+const padrao = () => ({ v:6, receitas:[], eventos:[], concursos:[], cofres:[], aportes:[], desejos:[], precos:[], marcas:[], corridas:[], passos:[], exercicios:[], treinos:[], sessoes:[], livros:[], leituras:[], diasLeitura:[],
   areas: ['Saúde','Estudo','Financeiro','Hobbies','Pessoal'].map((nome,i) => ({id:'a'+(i+1), nome, cor:CORES[i]})),
   metas:[], lanc:[], revisoes:[], sync:{u:{},del:{}}, config:{tema:'auto', ultimoBackup:null, criadoEm:hoje()} });
 const okId = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v);
@@ -213,7 +213,7 @@ function sanear(d) {
   const ids = new Set(metas.map(m => m.id));
   metas.forEach(m => { if (m.paiId && (!ids.has(m.paiId) || m.paiId === m.id || m.periodo === 'ano')) m.paiId = null; });
   const c = obj(d.config) ? d.config : {};
-  return { v:5, ...sanear3(d), areas, metas, sync: limparSync(d.sync), ...sanearEx(d),
+  return { v:6, ...sanear3(d), areas, metas, sync: limparSync(d.sync), ...sanearEx(d),
     lanc: d.lanc.filter(l => obj(l) && okId(l.id) && ids.has(l.metaId) && okData(l.data) && Number.isFinite(+l.valor)).map(l => ({id:l.id, metaId:l.metaId, data:l.data, valor:+l.valor})),
     revisoes: (Array.isArray(d.revisoes) ? d.revisoes : []).filter(r => obj(r) && /^[mt]-\d{1,2}$/.test(r.id)).map(r => ({id:r.id, reflexao:String(r.reflexao||''), data:okData(r.data)?r.data:hoje()})),
     config:{ tema:['auto','claro','escuro'].includes(c.tema)?c.tema:'auto', ultimoBackup:okData(c.ultimoBackup)?c.ultimoBackup:null, criadoEm:okData(c.criadoEm)?c.criadoEm:hoje() } };
@@ -238,7 +238,7 @@ function salvar(local) {
 }
 
 /* ---------- sincronização (repositório privado no GitHub) ---------- */
-const CHAVE_SYNC = 'metas2027-sync', COLS = ['areas','metas','lanc','revisoes','marcas','corridas','passos','exercicios','treinos','sessoes','livros','leituras','diasLeitura','eventos','concursos','cofres','aportes','desejos','precos'];
+const CHAVE_SYNC = 'metas2027-sync', COLS = ['areas','metas','lanc','revisoes','marcas','corridas','passos','exercicios','treinos','sessoes','livros','leituras','diasLeitura','eventos','concursos','cofres','aportes','desejos','precos','receitas'];
 let sombra = new Map(), suja = false, sincronizando = false, rodando = false, denovo = false, tSync, estadoSync = '';
 function limparSync(x) {
   const m = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k,v]) => /^[a-zA-Z]+:[\w-]{1,40}$/.test(k) && Number.isFinite(v)));
@@ -262,7 +262,7 @@ const apagada = (s,k) => (s.del[k] || 0) > (s.u[k] || 0);
 function mesclar(a, b) {
   const sync = { u:{...a.sync.u}, del:{...a.sync.del} };
   for (const t of ['u','del']) for (const [k,v] of Object.entries(b.sync[t])) sync[t][k] = Math.max(v, sync[t][k] || 0);
-  const out = { v:5, sync, config:{...a.config, criadoEm: a.config.criadoEm < b.config.criadoEm ? a.config.criadoEm : b.config.criadoEm} };
+  const out = { v:6, sync, config:{...a.config, criadoEm: a.config.criadoEm < b.config.criadoEm ? a.config.criadoEm : b.config.criadoEm} };
   for (const c of COLS) {
     const mapa = new Map(a[c].map(r => [r.id, r]));
     for (const r of b[c]) {
@@ -285,7 +285,7 @@ async function gh(c, caminho, opc = {}, cru = false) {
   if (!r.ok) throw Object.assign(new Error('github'), {status:r.status});
   return cru ? r.text() : r.json();
 }
-const dialogoAberto = () => $('#ask').open || $('#sheet').open && !!document.querySelector('#sheet [data-form=meta],#sheet [data-form=dividir],#sheet [data-form=editLanc],#sheet [data-form=area],#sheet [data-form=delArea],#sheet [data-form=sessao],#sheet [data-form=treino],#sheet [data-form=exercicio],#sheet [data-form=livro],#sheet [data-form=marcaCorrida],#sheet [data-form=marcaPassos],#sheet [data-form=evento],#sheet [data-form=concurso],#sheet [data-form=dataconc],#sheet [data-form=cofre],#sheet [data-form=aporte],#sheet [data-form=desejo],#sheet [data-form=preco]');
+const dialogoAberto = () => $('#ask').open || $('#sheet').open && !!document.querySelector('#sheet [data-form=meta],#sheet [data-form=dividir],#sheet [data-form=editLanc],#sheet [data-form=area],#sheet [data-form=delArea],#sheet [data-form=sessao],#sheet [data-form=treino],#sheet [data-form=exercicio],#sheet [data-form=livro],#sheet [data-form=marcaCorrida],#sheet [data-form=marcaPassos],#sheet [data-form=evento],#sheet [data-form=concurso],#sheet [data-form=dataconc],#sheet [data-form=cofre],#sheet [data-form=aporte],#sheet [data-form=desejo],#sheet [data-form=preco],#sheet [data-form=receita]');
 function mostrar(t) { estadoSync = t; const el = $('#estado'); if (el) el.textContent = t; }
 function agendar(ms = 3000) { clearTimeout(tSync); if (cfgSync()) tSync = setTimeout(() => sincronizar(), ms); }
 function redesenhar() {
@@ -307,7 +307,7 @@ async function sincronizar(manual) {
       if (arq) {
         const txt = arq.content ? deB64(arq.content) : await gh(c, '/contents/dados.json', {}, true);
         const j = JSON.parse(txt);
-        if (j.v > 5) throw Object.assign(new Error('versao'), {status:'versao'});
+        if (j.v > 6) throw Object.assign(new Error('versao'), {status:'versao'});
         remoto = sanear(j);
       }
       if (dialogoAberto()) { agendar(5000); return mostrar(''); }
@@ -541,6 +541,7 @@ function secoesDe(id) {
   add('a1','irEx','musculacao','Musculação', `${S.treinos.length} ${S.treinos.length === 1 ? 'treino' : 'treinos'}`);
   add('a1','irEx','passos','Passos', `${num(passosDe(hoje()) || 0)} hoje`);
   add('a2','irDatas','concursos','Concursos', principal() && faltam(principal().d.data) >= 0 ? 'Prova ' + quando(faltam(principal().d.data)) : `${S.concursos.length} cadastrados`);
+  add('a3','irFin','receitas','Recebimentos', 'Salário, mesada e diversos');
   add('a3','irFin','poupanca','Poupança', 'Guardar dinheiro');
   add('a3','irFin','compra','Compras', 'Juntar para comprar');
   add('a3','irFin','desejos','Lista de desejos', 'Acompanhar preços');
@@ -1068,7 +1069,8 @@ function cartaoCofre(c) {
     <div class="row"><button data-act="editCofre" data-id="${c.id}">Editar</button>${c.tipo === 'compra' ? `<button data-act="comprado" data-id="${c.id}">${c.comprado ? 'Desmarcar compra' : 'Marcar como comprado'}</button>` : ''}<button class="d so-pc" data-act="delCofre" data-id="${c.id}">Excluir</button></div></section>`;
 }
 function telaFinancas() {
-  const topoF = `${voltar(hospede('a3'))}<h2>${{poupanca:'Poupança', compra:'Compras', desejos:'Lista de desejos'}[subFin]}</h2>`;
+  const topoF = `${voltar(hospede('a3'))}<h2>${{receitas:'Recebimentos', poupanca:'Poupança', compra:'Compras', desejos:'Lista de desejos'}[subFin]}</h2>`;
+  if (subFin === 'receitas') return topoF + telaReceitas();
   if (subFin === 'desejos') return `${topoF}<button class="p" data-act="editDesejo" data-id="">Novo desejo</button><div class="cards">${S.desejos.map(d => {
     const l = precosDe(d.id), a = l.at(-1)?.valor, ini = l[0]?.valor, dif = a - ini;
     return `<section class="card stack"><h3 style="overflow-wrap:anywhere">${esc(d.nome)}</h3>${l.length ? `<p><span class="grande">${reais(a)}</span></p><p class="mut">${l.length > 1 ? (dif === 0 ? 'Igual ao primeiro preço.' : `${dif > 0 ? 'Subiu' : 'Caiu'} ${reais(Math.abs(dif))} desde o primeiro preço. `) : ''}Menor preço visto: ${reais(Math.min(...l.map(x => x.valor)))}.</p>` : '<p class="mut">Sem preço ainda.</p>'}
@@ -1079,6 +1081,25 @@ function telaFinancas() {
   return `${topoF}<button class="p" data-act="editCofre" data-id="">${subFin === 'compra' ? 'Nova compra' : 'Nova meta de poupança'}</button>
   ${l.length ? `<section class="card"><p>${subFin === 'compra' ? 'Guardado para compras ainda não feitas' : 'Total poupado'}: <b>${reais(total)}</b></p></section>` : ''}
   <div class="cards">${l.map(cartaoCofre).join('') || `<div class="card"><p>${subFin === 'compra' ? 'Cadastre o item, o preço e vá registrando quanto já juntou.' : 'Cadastre quanto quer poupar e registre cada valor guardado.'}</p></div>`}</div>`;
+}
+
+/* recebimentos */
+const TIPOREC = {salario:'Salário', mesada:'Mesada', diversos:'Diversos'};
+let mesRec = 0;
+function telaReceitas() {
+  const h = hoje(), b = new Date(+h.slice(0,4), +h.slice(5,7)-1+mesRec, 1), mes = iso(b).slice(0,7), ano = mes.slice(0,4);
+  const soma_ = l => Math.round(l.reduce((t,r) => t + r.valor, 0) * 100) / 100;
+  const doMes = S.receitas.filter(r => r.data.startsWith(mes)).sort((a,b) => b.data.localeCompare(a.data)), doAno = S.receitas.filter(r => r.data.startsWith(ano));
+  const porTipo = l => Object.entries(TIPOREC).map(([k,n]) => `<div class="li"><span>${n}</span><b>${reais(soma_(l.filter(r => r.tipo === k)))}</b></div>`).join('');
+  return `<button class="p" data-act="editReceita" data-id="">Novo recebimento</button>
+  <div class="grade"><div class="col"><section class="card stack"><div class="row" style="justify-content:space-between"><button data-act="mesRec" data-v="-1">Anterior</button><b>${MESES[b.getMonth()]} de ${ano}</b><button data-act="mesRec" data-v="1" ${mesRec >= 0 ? 'disabled' : ''}>Próximo</button></div>
+    <p><span class="grande">${reais(soma_(doMes))}</span></p>${porTipo(doMes)}</section>
+  <section class="card stack"><h3>Total de ${ano}: ${reais(soma_(doAno))}</h3>${porTipo(doAno)}</section></div>
+  <div class="col"><section class="card"><h3>Lançamentos do mês</h3>${doMes.map(r => `<div class="li"><span>${br(r.data)}, ${TIPOREC[r.tipo]}<br><b>${reais(r.valor)}</b>${r.descricao ? ' <small>' + esc(r.descricao) + '</small>' : ''}</span><span class="row"><button data-act="editReceita" data-id="${r.id}">Editar</button><button class="d so-pc" data-act="delItem" data-col="receitas" data-id="${r.id}">Excluir</button></span></div>`).join('') || '<p class="mut">Nenhum recebimento neste mês.</p>'}</section></div></div>`;
+}
+function folhaReceita(id) {
+  const r = S.receitas.find(x => x.id === id) || {tipo:'salario', valor:'', data:hoje(), descricao:''};
+  abrirSheet(`${topo(id ? 'Editar recebimento' : 'Novo recebimento')}${form('receita', id, `<label>Tipo<select name="tipo">${opc(Object.entries(TIPOREC), r.tipo)}</select></label>${campoValor('valor','Valor (R$)', r.valor)}<label>Data<input type="date" name="data" max="${hoje()}" value="${r.data}"></label><label>Descrição (opcional)<input name="descricao" maxlength="100" value="${esc(r.descricao)}"></label>`)}`, corF());
 }
 
 /* calendário do iPhone (.ics) */
@@ -1148,6 +1169,12 @@ const forms3 = {
     if (valor) guardar('precos', {id:`${id}-${hoje()}`, itemId:id, data:hoje(), valor});
     fim();
   },
+  receita(f, v) {
+    const valor = lerNum(v.valor);
+    if (!(valor > 0) || !soData(v.data)) return aviso_('Informe um valor maior que zero e uma data até hoje.');
+    guardar('receitas', {id:f.dataset.id || uid(), tipo:v.tipo, valor, data:v.data, descricao:v.descricao.trim()});
+    mesRec = (+v.data.slice(0,4) - +hoje().slice(0,4)) * 12 + +v.data.slice(5,7) - +hoje().slice(5,7); fim(); render();
+  },
   preco(f, v) {
     const valor = lerNum(v.valor), id = f.dataset.id;
     if (!(valor > 0) || !soData(v.data)) return aviso_('Informe o preço e uma data até hoje.');
@@ -1157,6 +1184,8 @@ const forms3 = {
 const aviso_ = m => aviso(m);
 const apagarCom = async (msg, col, filho, chave, id) => { if (!await confirmar(msg)) return; S[col] = S[col].filter(x => x.id !== id); S[filho] = S[filho].filter(x => x[chave] !== id); mudou(); };
 const acoes3 = {
+  editReceita: b => folhaReceita(b.dataset.id),
+  mesRec: b => { mesRec = Math.min(0, mesRec + +b.dataset.v); render(); },
   subDatas: b => { subDatas = b.dataset.v; render(); },
   irDatas: () => { aba = 'concursos'; render(); scrollTo(0,0); },
   irEx: b => { aba = 'exercicio'; subEx = b.dataset.v; render(); scrollTo(0,0); },
@@ -1192,6 +1221,7 @@ function sanear3(d) {
     cofres: lista('cofres').filter(c => c.alvo > 0).map(c => ({id:c.id, tipo:c.tipo === 'compra' ? 'compra' : 'poupanca', nome:t(c.nome,100), alvo:+c.alvo, prazo:okData(c.prazo) ? c.prazo : '', comprado:!!c.comprado})),
     aportes: lista('aportes').filter(a => okId(a.cofreId) && okData(a.data) && Number.isFinite(a.valor)).map(a => ({id:a.id, cofreId:a.cofreId, data:a.data, valor:a.valor})),
     desejos: lista('desejos').map(x => ({id:x.id, nome:t(x.nome,100)})),
+    receitas: lista('receitas').filter(r => TIPOREC[r.tipo] && okData(r.data) && r.valor > 0).map(r => ({id:r.id, tipo:r.tipo, data:r.data, valor:+r.valor, descricao:t(r.descricao,100)})),
     precos: lista('precos').filter(p => okId(p.itemId) && okData(p.data) && p.valor > 0).map(p => ({id:p.id, itemId:p.itemId, data:p.data, valor:+p.valor}))
   };
 }
