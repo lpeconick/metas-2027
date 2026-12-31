@@ -109,6 +109,7 @@ dialog{background:var(--solid)}
 .musc{border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin:0;min-width:0}
 .musc label{display:flex;gap:8px;align-items:center;font-weight:400}.musc input{width:22px;min-height:22px;flex:none}
 .serie>label{flex:1 1 80px}
+.linha>.uni{flex:1 1 100%;display:flex;gap:8px;align-items:center;font-weight:400}.uni input{width:22px;min-height:22px;flex:none}
 summary{cursor:pointer;padding:6px 0}
 .marca{display:none}
 /* computador */
@@ -173,7 +174,7 @@ function limites(per, i) {
 const nomePer = (per, i) => per === 'mes' ? MESES[i-1] : per === 'tri' ? i + 'º trimestre' : 'ano de 2027';
 
 /* ---------- dados ---------- */
-const padrao = () => ({ v:2, marcas:[], corridas:[], passos:[], exercicios:[], treinos:[], sessoes:[], livros:[], leituras:[], diasLeitura:[],
+const padrao = () => ({ v:3, marcas:[], corridas:[], passos:[], exercicios:[], treinos:[], sessoes:[], livros:[], leituras:[], diasLeitura:[],
   areas: ['Saúde','Estudo','Financeiro','Hobbies','Relacionamentos'].map((nome,i) => ({id:'a'+(i+1), nome, cor:CORES[i]})),
   metas:[], lanc:[], revisoes:[], sync:{u:{},del:{}}, config:{tema:'auto', ultimoBackup:null, criadoEm:hoje()} });
 const okId = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v);
@@ -196,7 +197,7 @@ function sanear(d) {
   const ids = new Set(metas.map(m => m.id));
   metas.forEach(m => { if (m.paiId && (!ids.has(m.paiId) || m.paiId === m.id || m.periodo === 'ano')) m.paiId = null; });
   const c = obj(d.config) ? d.config : {};
-  return { v:2, areas, metas, sync: limparSync(d.sync), ...sanearEx(d),
+  return { v:3, areas, metas, sync: limparSync(d.sync), ...sanearEx(d),
     lanc: d.lanc.filter(l => obj(l) && okId(l.id) && ids.has(l.metaId) && okData(l.data) && Number.isFinite(+l.valor)).map(l => ({id:l.id, metaId:l.metaId, data:l.data, valor:+l.valor})),
     revisoes: (Array.isArray(d.revisoes) ? d.revisoes : []).filter(r => obj(r) && /^[mt]-\d{1,2}$/.test(r.id)).map(r => ({id:r.id, reflexao:String(r.reflexao||''), data:okData(r.data)?r.data:hoje()})),
     config:{ tema:['auto','claro','escuro'].includes(c.tema)?c.tema:'auto', ultimoBackup:okData(c.ultimoBackup)?c.ultimoBackup:null, criadoEm:okData(c.criadoEm)?c.criadoEm:hoje() } };
@@ -245,7 +246,7 @@ const apagada = (s,k) => (s.del[k] || 0) > (s.u[k] || 0);
 function mesclar(a, b) {
   const sync = { u:{...a.sync.u}, del:{...a.sync.del} };
   for (const t of ['u','del']) for (const [k,v] of Object.entries(b.sync[t])) sync[t][k] = Math.max(v, sync[t][k] || 0);
-  const out = { v:2, sync, config:{...a.config, criadoEm: a.config.criadoEm < b.config.criadoEm ? a.config.criadoEm : b.config.criadoEm} };
+  const out = { v:3, sync, config:{...a.config, criadoEm: a.config.criadoEm < b.config.criadoEm ? a.config.criadoEm : b.config.criadoEm} };
   for (const c of COLS) {
     const mapa = new Map(a[c].map(r => [r.id, r]));
     for (const r of b[c]) {
@@ -290,7 +291,7 @@ async function sincronizar(manual) {
       if (arq) {
         const txt = arq.content ? deB64(arq.content) : await gh(c, '/contents/dados.json', {}, true);
         const j = JSON.parse(txt);
-        if (j.v > 2) throw Object.assign(new Error('versao'), {status:'versao'});
+        if (j.v > 3) throw Object.assign(new Error('versao'), {status:'versao'});
         remoto = sanear(j);
       }
       if (dialogoAberto()) { agendar(5000); return mostrar(''); }
@@ -700,7 +701,15 @@ const EXS = [
  ['rosca-direta','Rosca direta','biceps','antebraco'],['rosca-martelo','Rosca martelo','biceps antebraco',''],['triceps-corda','Tríceps na corda','triceps',''],['triceps-testa','Tríceps testa','triceps',''],
  ['agachamento','Agachamento','quadriceps gluteos','posterior adutores lombar'],['leg-press','Leg press','quadriceps','gluteos adutores'],['extensora','Cadeira extensora','quadriceps',''],['flexora','Mesa flexora','posterior','panturrilha'],
  ['stiff','Stiff','posterior gluteos','lombar'],['terra','Levantamento terra','posterior gluteos lombar','costas trapezio quadriceps antebraco'],['afundo','Afundo','quadriceps gluteos','posterior adutores'],['elev-pelvica','Elevação pélvica','gluteos','posterior'],
- ['adutora','Cadeira adutora','adutores',''],['abdutora','Cadeira abdutora','gluteos',''],['panturrilha','Panturrilha em pé','panturrilha',''],['abdominal','Abdominal','abdomen',''],['prancha','Prancha (repetições = segundos)','abdomen','obliquos lombar'],['obliquo','Abdominal oblíquo','obliquos','abdomen']
+ ['adutora','Cadeira adutora','adutores',''],['abdutora','Cadeira abdutora','gluteos',''],['panturrilha','Panturrilha em pé','panturrilha',''],['abdominal','Abdominal','abdomen',''],['prancha','Prancha (repetições = segundos)','abdomen','obliquos lombar'],['obliquo','Abdominal oblíquo','obliquos','abdomen'],
+ ['supino-decl','Supino declinado','peito','triceps ombros'],['supino-halter','Supino com halteres','peito','triceps ombros'],['peck-deck','Peck deck (voador)','peito','ombros'],['crossover','Crossover na polia','peito','ombros'],['paralelas','Mergulho nas paralelas','peito triceps','ombros'],
+ ['puxada-triang','Puxada com triângulo','costas','biceps'],['remada-unil','Remada com halter (serrote)','costas','biceps trapezio'],['remada-cavalinho','Remada cavalinho','costas','biceps trapezio lombar'],['remada-maquina','Remada na máquina','costas','biceps trapezio'],['pulldown','Pulldown com braços estendidos','costas','triceps abdomen'],['graviton','Barra fixa assistida (graviton)','costas','biceps'],['hiperextensao','Extensão lombar (banco romano)','lombar','gluteos posterior'],
+ ['arnold','Desenvolvimento Arnold','ombros','triceps'],['elev-frontal','Elevação frontal','ombros','peito'],['crucifixo-inv','Crucifixo inverso','ombros','trapezio costas'],['face-pull','Face pull','ombros trapezio','costas'],['remada-alta','Remada alta','ombros trapezio','biceps'],
+ ['rosca-alternada','Rosca alternada','biceps','antebraco'],['rosca-scott','Rosca Scott','biceps','antebraco'],['rosca-concentrada','Rosca concentrada','biceps',''],['rosca-inversa','Rosca inversa','antebraco','biceps'],['rosca-punho','Rosca de punho','antebraco',''],
+ ['triceps-barra','Tríceps na barra (polia)','triceps',''],['triceps-frances','Tríceps francês','triceps',''],['triceps-coice','Tríceps coice','triceps','ombros'],['triceps-banco','Tríceps no banco','triceps','peito ombros'],['supino-fechado','Supino fechado','triceps','peito ombros'],
+ ['agach-smith','Agachamento no Smith','quadriceps gluteos','posterior adutores'],['agach-bulgaro','Agachamento búlgaro','quadriceps gluteos','posterior adutores'],['agach-sumo','Agachamento sumô','gluteos adutores quadriceps','posterior'],['hack','Agachamento hack','quadriceps','gluteos'],['passada','Passada (avanço andando)','quadriceps gluteos','posterior adutores'],['step-up','Subida no banco (step up)','quadriceps gluteos','posterior'],
+ ['cadeira-flexora','Cadeira flexora','posterior',''],['flexora-pe','Flexora em pé','posterior',''],['coice-gluteo','Coice de glúteo','gluteos','posterior'],['abducao-polia','Abdução de quadril na polia','gluteos',''],['ponte','Ponte de glúteos','gluteos','posterior lombar'],['bom-dia','Bom dia (good morning)','posterior','gluteos lombar'],['panturrilha-sent','Panturrilha sentado','panturrilha',''],['panturrilha-leg','Panturrilha no leg press','panturrilha',''],
+ ['abdominal-infra','Abdominal infra (elevação de pernas)','abdomen','obliquos'],['abdominal-polia','Abdominal na polia','abdomen','obliquos'],['prancha-lateral','Prancha lateral (repetições = segundos)','obliquos','abdomen ombros'],['russian','Rotação russa','obliquos','abdomen']
 ].map(([id,nome,a,b]) => ({id, nome, p:a.split(' ').filter(Boolean), s:b.split(' ').filter(Boolean)}));
 const exercicios = () => [...EXS, ...S.exercicios].sort((a,b) => a.nome.localeCompare(b.nome));
 const exPor = id => EXS.find(e => e.id === id) || S.exercicios.find(e => e.id === id) || {id, nome:'Exercício removido', p:[], s:[]};
@@ -753,19 +762,19 @@ function telaCorrida() {
     <div class="row"><label>Minutos<input name="min" id="cMin" inputmode="numeric"></label><label>Segundos<input name="seg" id="cSeg" inputmode="numeric"></label></div><button class="p">Registrar</button></form>
   <section class="card stack"><h3>Histórico</h3>${l.map(c => `<div class="li"><span>${br(c.data)}<br><b>${num(c.dist)} km em ${tempo(c.seg)}</b> <small class="mut">${tempo(c.seg/c.dist)}/km</small></span><button class="d" data-act="delItem" data-col="corridas" data-id="${c.id}">Excluir</button></div>`).join('') || '<p class="mut">Nenhuma corrida registrada.</p>'}</section></div></div>`;
 }
-const sessoesDe = ex => S.sessoes.flatMap(s => s.itens.filter(i => i.ex === ex).map(i => ({data:s.data, series:i.series}))).sort((a,b) => b.data.localeCompare(a.data));
+const sessoesDe = ex => S.sessoes.flatMap(s => s.itens.filter(i => i.ex === ex).map(i => ({data:s.data, uni:i.uni, series:i.series}))).sort((a,b) => b.data.localeCompare(a.data));
 const resumoSeries = s => s.map(x => `${num(x.kg)} kg × ${x.reps}`).join(', ');
 function telaMusculacao() {
   const feitos = [...new Set(S.sessoes.flatMap(s => s.itens.map(i => i.ex)))].map(exPor).sort((a,b) => a.nome.localeCompare(b.nome));
   const hist = [...S.sessoes].sort((a,b) => b.data.localeCompare(a.data));
   return `<div class="grade"><div class="col"><h2>Meus treinos</h2>
-    ${S.treinos.map(t => `<section class="card stack"><h3>${esc(t.nome)}</h3><p class="mut">${t.itens.map(i => `${esc(exPor(i.ex).nome)} ${i.series}×${i.reps}`).join(', ')}</p>
+    ${S.treinos.map(t => `<section class="card stack"><h3>${esc(t.nome)}</h3><p class="mut">${t.itens.map(i => `${esc(exPor(i.ex).nome)} ${i.series}×${i.reps}${i.uni ? ' (unilateral)' : ''}`).join(', ')}</p>
       <button class="p" data-act="treinar" data-id="${t.id}">Registrar este treino</button>
       <details><summary>Músculos trabalhados</summary>${musculos(t.itens.map(i => i.ex))}</details>
       <div class="row so-pc"><button data-act="editTreino" data-id="${t.id}">Editar</button><button class="d" data-act="delItem" data-col="treinos" data-id="${t.id}">Excluir</button></div></section>`).join('') || '<div class="card"><p>Crie o seu Treino A no computador, com os exercícios, séries e repetições.</p></div>'}
     <div class="row so-pc"><button class="p" data-act="editTreino" data-id="">Novo treino</button><button data-act="novoEx">Criar exercício</button></div>
     ${S.exercicios.length ? `<section class="card so-pc"><h3>Exercícios que criei</h3>${S.exercicios.map(e => `<div class="li"><span>${esc(e.nome)}</span><button class="d" data-act="delItem" data-col="exercicios" data-id="${e.id}">Excluir</button></div>`).join('')}</section>` : ''}</div>
-  <div class="col"><section class="card stack"><h3>Evolução das cargas</h3>${feitos.map(e => { const l = sessoesDe(e.id); return `<details><summary><b>${esc(e.nome)}</b>: maior carga ${num(Math.max(...l.flatMap(x => x.series.map(y => y.kg))))} kg</summary>${l.slice(0,20).map(x => `<div class="li"><span>${br(x.data)}<br><small>${resumoSeries(x.series)}</small></span></div>`).join('')}</details>`; }).join('') || '<p class="mut">Aparece depois do primeiro treino registrado.</p>'}</section>
+  <div class="col"><section class="card stack"><h3>Evolução das cargas</h3>${feitos.map(e => { const l = sessoesDe(e.id); return `<details><summary><b>${esc(e.nome)}</b>: maior carga ${num(Math.max(...l.flatMap(x => x.series.map(y => y.kg))))} kg</summary>${l.slice(0,20).map(x => `<div class="li"><span>${br(x.data)}<br><small>${resumoSeries(x.series)}${x.uni ? ' (por lado)' : ''}</small></span></div>`).join('')}</details>`; }).join('') || '<p class="mut">Aparece depois do primeiro treino registrado.</p>'}</section>
   <section class="card stack"><h3>Treinos feitos</h3>${hist.slice(0,30).map(s => `<div class="li"><span>${br(s.data)}: <b>${esc(s.nome)}</b></span><button class="d" data-act="delItem" data-col="sessoes" data-id="${s.id}">Excluir</button></div>`).join('') || '<p class="mut">Nenhum ainda.</p>'}</section></div></div>`;
 }
 function telaPassos() {
@@ -814,11 +823,12 @@ const minSeg = (nome, s) => `<div class="row"><label>${nome}: minutos<input name
 function folhaTreinar(id) {
   const t = S.treinos.find(x => x.id === id);
   abrirSheet(`${topo(t.nome)}<form class="stack" data-form="sessao" data-id="${t.id}" novalidate>${campoData('sData')}
-  ${t.itens.map((it,k) => { const ult = sessoesDe(it.ex)[0]; return `<section class="card stack"><h3>${esc(exPor(it.ex).nome)}</h3><p class="mut">${ult ? `Última vez (${br(ult.data)}): ${resumoSeries(ult.series)}` : `Planejado: ${it.series}×${it.reps}`}</p>
-    ${[...Array(it.series)].map((_,n) => { const a = ult?.series[n] || ult?.series.at(-1); return `<div class="row serie"><b>${n+1}ª</b><label>Carga (kg)<input name="kg-${k}" inputmode="decimal" value="${a ? String(a.kg).replace('.',',') : ''}"></label><label>Repetições<input name="rp-${k}" inputmode="numeric" value="${a ? a.reps : it.reps}"></label></div>`; }).join('')}</section>`; }).join('')}
+  ${t.itens.map((it,k) => { const ult = sessoesDe(it.ex)[0]; return `<section class="card stack"><h3>${esc(exPor(it.ex).nome)}</h3>${it.uni ? '<p class="mut"><b>Unilateral:</b> anote a carga e as repetições de um lado.</p>' : ''}<p class="mut">${ult ? `Última vez (${br(ult.data)}): ${resumoSeries(ult.series)}` : `Planejado: ${it.series}×${it.reps}`}</p>
+    ${[...Array(it.series)].map((_,n) => { const a = ult?.series[n] || ult?.series.at(-1); return `<div class="row serie"><b>${n+1}ª</b><label>${it.uni ? 'Carga por lado (kg)' : 'Carga (kg)'}<input name="kg-${k}" inputmode="decimal" value="${a ? String(a.kg).replace('.',',') : ''}"></label><label>${it.uni ? 'Reps por lado' : 'Repetições'}<input name="rp-${k}" inputmode="numeric" value="${a ? a.reps : it.reps}"></label></div>`; }).join('')}</section>`; }).join('')}
   <p class="mut">Apague as repetições de uma série que você não fez.</p><button class="p">Salvar treino</button></form>`, corS());
 }
-const linhaEx = it => `<div class="row linha"><label style="flex:2 1 200px">Exercício<select name="ex">${opc(exercicios().map(e => [e.id,e.nome]), it.ex)}</select></label><label style="flex:1 1 60px">Séries<input name="series" inputmode="numeric" value="${it.series}"></label><label style="flex:1 1 60px">Reps<input name="reps" inputmode="numeric" value="${it.reps}"></label><button type="button" class="d" data-act="tirarLinha">Tirar</button></div>`;
+const opcEx = v => Object.entries(MUSC).map(([k,n]) => { const l = exercicios().filter(e => e.p[0] === k); return l.length ? `<optgroup label="${n}">${opc(l.map(e => [e.id,e.nome]), v)}</optgroup>` : ''; }).join('');
+const linhaEx = it => `<div class="row linha"><label style="flex:2 1 200px">Exercício<select name="ex">${opcEx(it.ex)}</select></label><label style="flex:1 1 60px">Séries<input name="series" inputmode="numeric" value="${it.series}"></label><label style="flex:1 1 60px">Reps<input name="reps" inputmode="numeric" value="${it.reps}"></label><button type="button" class="d" data-act="tirarLinha">Tirar</button><label class="uni"><input type="checkbox" class="chkUni" ${it.uni ? 'checked' : ''}>Unilateral (um lado de cada vez)</label></div>`;
 function folhaTreino(id) {
   const t = S.treinos.find(x => x.id === id) || {nome:'Treino ' + String.fromCharCode(65 + S.treinos.length % 26), itens:[{ex:'supino-reto', series:3, reps:10}]};
   abrirSheet(`${topo(id ? 'Editar treino' : 'Novo treino')}<form class="stack" data-form="treino" data-id="${id}" novalidate><label>Nome<input name="nome" maxlength="40" value="${esc(t.nome)}"></label>
@@ -873,14 +883,14 @@ const formsEx = {
         if (!(reps > 0) || !(carga >= 0)) return aviso('Confira as cargas e repetições.');
         series.push({kg:carga, reps});
       }
-      if (series.length) itens.push({ex:it.ex, series});
+      if (series.length) itens.push({ex:it.ex, uni:!!it.uni, series});
     }
     if (!itens.length) return aviso('Preencha pelo menos uma série.');
     guardar('sessoes', {id:`${t.id}-${v.data}`, nome:t.nome, data:v.data, itens}); fim();
   },
   treino(f, v) {
     const fd = new FormData(f), ex = fd.getAll('ex'), se = fd.getAll('series'), re = fd.getAll('reps');
-    const itens = ex.map((e,i) => ({ex:e, series:inteiro(se[i]), reps:inteiro(re[i])}));
+    const un = [...f.querySelectorAll('.chkUni')].map(c => c.checked), itens = ex.map((e,i) => ({ex:e, series:inteiro(se[i]), reps:inteiro(re[i]), uni:un[i]}));
     if (!v.nome.trim() || !itens.length || itens.some(i => !(i.series >= 1 && i.series <= 12 && i.reps >= 1))) return aviso('Dê um nome e use de 1 a 12 séries, com repetições.');
     guardar('treinos', {id:f.dataset.id || uid(), nome:v.nome.trim(), itens}); fim();
   },
@@ -943,8 +953,8 @@ function sanearEx(d) {
     corridas: lista('corridas').filter(c => okData(c.data) && c.dist > 0 && c.seg > 0).map(c => ({id:c.id, data:c.data, dist:+c.dist, seg:+c.seg})),
     passos: lista('passos').filter(p => okData(p.data) && n(p.n)).map(p => ({id:p.id, data:p.data, n:p.n})),
     exercicios: lista('exercicios').map(e => ({id:e.id, nome:String(e.nome||'Exercício').slice(0,60), p:mus(e.p), s:mus(e.s)})),
-    treinos: lista('treinos').map(t => ({id:t.id, nome:String(t.nome||'Treino').slice(0,40), itens:(Array.isArray(t.itens) ? t.itens : []).filter(i => obj(i) && okId(i.ex)).map(i => ({ex:i.ex, series:Math.min(12, Math.max(1, Math.trunc(+i.series)||1)), reps:Math.max(1, Math.trunc(+i.reps)||1)}))})),
-    sessoes: lista('sessoes').filter(s => okData(s.data) && Array.isArray(s.itens)).map(s => ({id:s.id, nome:String(s.nome||'Treino').slice(0,40), data:s.data, itens:s.itens.filter(i => obj(i) && okId(i.ex) && Array.isArray(i.series)).map(i => ({ex:i.ex, series:i.series.filter(serie).map(x => ({kg:x.kg, reps:x.reps}))})).filter(i => i.series.length)})),
+    treinos: lista('treinos').map(t => ({id:t.id, nome:String(t.nome||'Treino').slice(0,40), itens:(Array.isArray(t.itens) ? t.itens : []).filter(i => obj(i) && okId(i.ex)).map(i => ({ex:i.ex, series:Math.min(12, Math.max(1, Math.trunc(+i.series)||1)), reps:Math.max(1, Math.trunc(+i.reps)||1), uni:!!i.uni}))})),
+    sessoes: lista('sessoes').filter(s => okData(s.data) && Array.isArray(s.itens)).map(s => ({id:s.id, nome:String(s.nome||'Treino').slice(0,40), data:s.data, itens:s.itens.filter(i => obj(i) && okId(i.ex) && Array.isArray(i.series)).map(i => ({ex:i.ex, uni:!!i.uni, series:i.series.filter(serie).map(x => ({kg:x.kg, reps:x.reps}))})).filter(i => i.series.length)})),
     livros: lista('livros').filter(l => l.paginas > 0).map(l => ({id:l.id, titulo:String(l.titulo||'Livro').slice(0,120), autor:String(l.autor||'').slice(0,80), paginas:+l.paginas})),
     leituras: lista('leituras').filter(l => okId(l.livroId) && okData(l.data) && n(l.pagina)).map(l => ({id:l.id, livroId:l.livroId, data:l.data, pagina:l.pagina})),
     diasLeitura: lista('diasLeitura').filter(x => okData(x.data)).map(x => ({id:x.id, data:x.data}))
