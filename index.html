@@ -98,6 +98,11 @@ dialog{background:var(--solid)}
 .note{background:var(--sunbg);color:var(--fg);border:1px solid var(--line)}
 .note button{background:var(--prim);color:var(--on)}
 .stats .s1,.stats .s2,.stats .s3,.stats .s4{color:var(--fg)}
+.tema-area button.p{background:var(--c);border-color:var(--c);color:#2b2650}
+.tema-area button:not(.p):not(.meta):not(.hab):not(.sw):not([aria-pressed]){background:color-mix(in srgb,var(--c) 22%,var(--card));border-color:var(--c)}
+.tema-area input:not([type=color]),.tema-area select,.tema-area textarea{border-color:var(--c)}
+.tabs button[data-id=""]{--c:var(--prim)}
+.tabs button[data-id=""][aria-pressed=true]{color:var(--on)}
 .marca{display:none}
 /* computador */
 @media (min-width:900px){
@@ -562,15 +567,19 @@ function render() {
   const tabs = $('.tabs'), x = tabs ? tabs.scrollLeft : 0;
   $('#tela').innerHTML = (problema ? `<div class="note" role="alert"><span>${esc(problema)}</span></div>` : '') +
     {registrar:telaRegistrar, inicio:telaInicio, metas:telaMetas, revisao:telaRevisao, ajustes:telaAjustes}[aba]();
+  pintar($('#tela'), aba === 'metas' ? corArea(fArea) : null);
   if ($('.tabs')) $('.tabs').scrollLeft = x;
 }
 
 /* ---------- folha de detalhe e formulários ---------- */
 const sheet = $('#sheet'), askEl = $('#ask');
-function abrirSheet(html) { $('#sheetIn').innerHTML = html; if (!sheet.open) sheet.showModal(); }
+function pintar(el, cor) { el.classList.toggle('tema-area', !!cor); if (cor) el.style.setProperty('--c', cor); else el.style.removeProperty('--c'); }
+const corArea = id => S.areas.find(a => a.id === id)?.cor;
+function abrirSheet(html, cor) { if (cor !== undefined) pintar($('#sheetIn'), cor); $('#sheetIn').innerHTML = html; if (!sheet.open) sheet.showModal(); }
 const topo = t => `<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="min-width:0;overflow-wrap:anywhere">${esc(t)}</h2><button data-act="fechar">Fechar</button></div>`;
 function confirmar(msg, sim = 'Excluir') {
   return new Promise(ok => {
+    pintar($('#askIn'), sheet.open && $('#sheetIn').classList.contains('tema-area') ? $('#sheetIn').style.getPropertyValue('--c') : null);
     $('#askIn').innerHTML = `<p>${esc(msg)}</p><div class="row"><button id="nao">Cancelar</button><button id="sim" class="p">${esc(sim)}</button></div>`;
     const fim = v => { askEl.oncancel = null; askEl.close(); ok(v); };
     $('#nao').onclick = () => fim(false); $('#sim').onclick = () => fim(true);
@@ -621,7 +630,7 @@ function detalhe() {
     <label>Adicionar foto de progresso<input type="file" accept="image/*" data-foto="prog"></label></section>
   <section class="card stack so-pc"><h3>Foto de capa</h3><label>${capa ? 'Trocar a capa' : 'Escolher uma capa'}<input type="file" accept="image/*" data-foto="capa"></label>${capa ? `<button class="d" data-act="delFoto" data-id="${capa.id}">Remover capa</button>` : ''}</section>
   <label>Notas<textarea id="notas" rows="4">${esc(m.notas)}</textarea></label>
-  <div class="row so-pc"><button data-act="editar">Editar meta</button><button class="d" data-act="excluir">Excluir meta</button></div>`);
+  <div class="row so-pc"><button data-act="editar">Editar meta</button><button class="d" data-act="excluir">Excluir meta</button></div>`, a.cor);
   sheet.scrollTop = rolagem;
 }
 function abrir(id) {
@@ -646,7 +655,7 @@ function formMeta(m) {
     <div class="row" id="cNum"><label>Alvo<input name="alvo" inputmode="decimal" value="${d.tipo === 'num' ? esc(String(d.alvo).replace('.',',')) : ''}" placeholder="Ex.: 12"></label><label>Unidade<input name="unidade" list="un" maxlength="20" value="${esc(d.unidade)}" placeholder="livros, km, R$"></label><datalist id="un"><option value="R$"></datalist></div>
     <label id="cHab">Vezes por semana<select name="vezes">${opc([1,2,3,4,5,6,7].map(i => [i, i === 7 ? '7 (todo dia)' : i]), d.vezes)}</select></label>
     ${travaTipo || travaPer ? '<p class="mut">Alguns campos ficam fixos porque a meta já tem registros ou partes.</p>' : ''}
-    <button class="p">Salvar meta</button></form>`);
+    <button class="p">Salvar meta</button></form>`, corArea(d.areaId) || null);
   campos();
 }
 function campos() {
@@ -668,7 +677,7 @@ function formArea(id) {
   <label>Nome<input name="nome" maxlength="40" value="${esc(a?.nome)}"></label>
   <div class="row">${CORES.map(c => `<button type="button" class="sw" style="--c:${c}" data-act="cor" data-v="${c}" aria-label="Cor ${c}" aria-pressed="${c === cor}"></button>`).join('')}</div>
   <label>Ou escolha outra cor<input type="color" name="cor" id="fCor" value="${cor}"></label>
-  <button class="p">Salvar área</button></form>${a && S.areas.length > 1 ? `<button class="d" data-act="delArea" data-id="${a.id}">Excluir área</button>` : ''}`);
+  <button class="p">Salvar área</button></form>${a && S.areas.length > 1 ? `<button class="d" data-act="delArea" data-id="${a.id}">Excluir área</button>` : ''}`, cor);
 }
 
 /* ---------- backup ---------- */
@@ -690,7 +699,7 @@ async function exportar() {
 }
 async function copiar(t) {
   try { await navigator.clipboard.writeText(t); return true; }
-  catch (e) { abrirSheet(`${topo('Copie o texto')}<textarea rows="10" id="copia" readonly aria-label="Texto do backup">${esc(t)}</textarea>`); $('#copia').select(); return false; }
+  catch (e) { pintar($('#sheetIn'), null); abrirSheet(`${topo('Copie o texto')}<textarea rows="10" id="copia" readonly aria-label="Texto do backup">${esc(t)}</textarea>`); $('#copia').select(); return false; }
 }
 async function importar(txt) {
   let novo, nf;
@@ -748,12 +757,12 @@ const acoes = {
     S.metas = S.metas.filter(x => !ids.has(x.id)); S.lanc = S.lanc.filter(l => !ids.has(l.metaId)); salvar(); fechar();
   },
   delFoto: async b => { if (!await confirmar('Excluir esta foto?')) return; try { await gravarFotos([], [b.dataset.id]); } catch (e) { return aviso('Não consegui excluir a foto.'); } render(); detalhe(); },
-  cor: b => { $('#fCor').value = b.dataset.v; document.querySelectorAll('#sheet .sw').forEach(x => x.setAttribute('aria-pressed', x === b)); },
+  cor: b => { pintar($('#sheetIn'), b.dataset.v); $('#fCor').value = b.dataset.v; document.querySelectorAll('#sheet .sw').forEach(x => x.setAttribute('aria-pressed', x === b)); },
   editArea: b => { aberto = null; formArea(b.dataset.id); },
   delArea: b => {
     const a = S.areas.find(x => x.id === b.dataset.id), n = S.metas.filter(m => m.areaId === a.id).length;
     if (!n) return confirmar(`Excluir a área "${a.nome}"?`).then(ok => { if (!ok) return; S.areas = S.areas.filter(x => x.id !== a.id); if (fArea === a.id) fArea = ''; salvar(); fechar(); });
-    abrirSheet(`${topo('Excluir área')}<form class="stack" data-form="delArea" data-id="${a.id}"><p>${n === 1 ? 'Há 1 meta' : `Há ${n} metas`} em ${esc(a.nome)}. Para onde mover?</p><label>Nova área<select name="destino">${opc(S.areas.filter(x => x !== a).map(x => [x.id,x.nome]))}</select></label><button class="p">Mover e excluir área</button></form>`);
+    pintar($('#sheetIn'), a.cor); abrirSheet(`${topo('Excluir área')}<form class="stack" data-form="delArea" data-id="${a.id}"><p>${n === 1 ? 'Há 1 meta' : `Há ${n} metas`} em ${esc(a.nome)}. Para onde mover?</p><label>Nova área<select name="destino">${opc(S.areas.filter(x => x !== a).map(x => [x.id,x.nome]))}</select></label><button class="p">Mover e excluir área</button></form>`);
   },
   revisar: b => { const id = b.dataset.id, t = $('#ref-'+id).value.slice(0,2000);
     S.revisoes = S.revisoes.filter(r => r.id !== id).concat({id, reflexao:t, data:hoje()}); salvar(); render(); aviso('Revisão salva.'); },
@@ -820,6 +829,8 @@ document.addEventListener('submit', e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'fTipoM' || t.id === 'fPerM') return campos();
+  if (t.name === 'areaId') return pintar($('#sheetIn'), corArea(t.value));
+  if (t.id === 'fCor') return pintar($('#sheetIn'), t.value);
   if (t.dataset.f) {
     if (t.dataset.f === 'per') fPer = t.value; else if (t.dataset.f === 'st') fSt = t.value; else if (t.dataset.f === 'tipo') fTipo = t.value; else { S.config.tema = t.value; salvar(); }
     return render();
